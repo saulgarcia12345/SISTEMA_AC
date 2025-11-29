@@ -1,0 +1,285 @@
+/* Contenedor principal */
+.container {
+    padding: 1.5rem;
+    max-width: 1400px;
+    margin: auto;
+}
+
+/* Título principal */
+h2.mb-2 {
+    font-weight: 600;
+    color: #0d6efd;
+    margin-bottom: 1.5rem;
+}
+
+/* Cards */
+.card {
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    border: none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+}
+
+.card-header {
+    font-weight: 500;
+    font-size: 1rem;
+    background: linear-gradient(135deg, #0d6efd, #20c997);
+    color: white;
+    border-top-left-radius: 12px;
+    border-top-right-radius: 12px;
+}
+
+/* Formulario */
+#formInspeccion .form-control,
+#formInspeccion .form-select {
+    border-radius: 8px;
+    transition: all 0.2s ease;
+}
+
+#formInspeccion .form-control:focus,
+#formInspeccion .form-select:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 5px rgba(13, 110, 253, 0.5);
+}
+
+/* Botones */
+#formInspeccion button {
+    border-radius: 8px;
+    font-weight: 500;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+#formInspeccion button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(13, 110, 253, 0.3);
+}
+
+/* Labels con fw-bold */
+.form-label.fw-bold {
+    color: #495057;
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+}
+
+/* Checkboxes y radios */
+.form-check {
+    padding: 0.3rem 0;
+}
+
+.form-check-input:checked {
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+}
+
+.form-check-label {
+    margin-left: 0.3rem;
+    cursor: pointer;
+    font-size: 0.9rem;
+}
+
+/* Cards internos (pruebas especiales, discontinuidades) */
+.card .card {
+    margin-top: 0.5rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.card .card-header {
+    background: linear-gradient(135deg, #6c757d, #495057);
+    font-size: 0.95rem;
+}
+
+/* ================================================================
+   ESTILOS MEJORADOS PARA FOLIOS
+   ================================================================ */
+
+/* Contenedor de lista de folios */
+#listaFolios {
+    padding-right: 0;
+}
+
+/* Cada folio */
+#listaFolios > div {
+    background: #ffffff;
+    border: 2px solid #dee2e6;
+    border-radius: 10px;
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+    transition: all 0.3s ease;
+}
+
+#listaFolios > div:hover {
+    background: #f8f9fa;
+    border-color: #0d6efd;
+    box-shadow: 0 4px 12px rgba(13, 110, 253, 0.1);
+}
+
+/* Encabezado del folio */
+#listaFolios .col-12:first-child {
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid #e9ecef;
+}
+
+#listaFolios .form-label.fw-bold.mb-0 {
+    color: #0d6efd;
+    font-size: 1rem;
+    margin: 0;
+}
+
+/* Selects y inputs en folios */
+#listaFolios .form-select-sm,
+#listaFolios .form-control-sm {
+    border-radius: 6px;
+    font-size: 0.875rem;
+    border: 1px solid #ced4da;
+}
+
+#listaFolios .form-select-sm:focus,
+#listaFolios .form-control-sm:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 4px rgba(13, 110, 253, 0.4);
+}
+
+/* Labels pequeños en folios */
+#listaFolios .form-label.small {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 0.4rem;
+}
+
+/* Sección de acciones */
+#listaFolios .col-12.mt-3 .form-label {
+    color: #dc3545;
+}
+
+#listaFolios .form-check {
+    padding: 0.25rem 0;
+    margin-bottom: 0.15rem;
+}
+
+/* Textarea de descripción */
+#listaFolios .form-control-sm[name="folio_descripcion[]"] {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    resize: vertical;
+    min-height: 60px;
+}
+
+/* Vista previa */
+#listaFolios .border-top {
+    background: #f0f7ff;
+    padding: 0.75rem;
+    border-radius: 6px;
+    margin-top: 1rem;
+}
+
+#listaFolios .text-primary {
+    color: #0d6efd !important;
+    word-wrap: break-word;
+    word-break: break-word;
+}
+
+/* Botón eliminar folio */
+#listaFolios .btnEliminarFolio {
+    padding: 0.25rem 0.75rem;
+    font-size: 0.85rem;
+    transition: all 0.2s ease;
+}
+
+#listaFolios .btnEliminarFolio:hover {
+    background-color: #dc3545 !important;
+    border-color: #dc3545 !important;
+    color: white !important;
+    transform: scale(1.05);
+}
+
+/* Botón agregar folio */
+#btnAgregarFolio {
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+#btnAgregarFolio:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(13, 110, 253, 0.3);
+}
+
+/* Contenedor ocultos */
+.d-none {
+    display: none !important;
+}
+
+/* Alertas */
+.alert {
+    border-radius: 8px;
+    padding: 0.7rem 1rem;
+    font-size: 0.9rem;
+}
+
+/* Separador de secciones */
+hr {
+    border-color: rgba(13, 110, 253, 0.2);
+    margin: 1.5rem 0;
+}
+
+/* Inputs numéricos */
+input[type="number"] {
+    -moz-appearance: textfield;
+}
+
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .container {
+        padding: 1rem;
+    }
+
+    #formInspeccion .col-md-3,
+    #formInspeccion .col-md-2 {
+        flex: 0 0 100%;
+        max-width: 100%;
+        margin-bottom: 0.75rem;
+    }
+
+    .card-header {
+        font-size: 0.9rem;
+    }
+
+    #listaFolios > div {
+        padding: 1rem;
+    }
+
+    #listaFolios .col-md-3,
+    #listaFolios .col-md-6 {
+        flex: 0 0 100%;
+        max-width: 100%;
+        margin-bottom: 0.5rem;
+    }
+}
+
+/* Animaciones suaves para mostrar/ocultar elementos */
+.card, .form-control, .form-select {
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

@@ -1,0 +1,999 @@
+/* Estilos generales */
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+/* Botones de alternancia */
+.btn-lg {
+    padding: 12px 30px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.btn-lg:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+/* Cards de estadísticas */
+.stat-card {
+    border-radius: 10px;
+    transition: transform 0.2s ease;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+}
+
+.stat-card h3 {
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+.stat-card small {
+    font-size: 0.8rem;
+    color: #6c757d;
+    font-weight: 500;
+}
+
+/* Mini stats para secciones */
+.stat-mini {
+    transition: transform 0.2s ease;
+}
+
+.stat-mini:hover {
+    transform: scale(1.05);
+}
+
+.stat-mini h4 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+}
+
+.stat-mini small {
+    font-size: 0.75rem;
+    color: #6c757d;
+    font-weight: 500;
+    display: block;
+}
+
+/* Secciones de tipo (Piezas/Ensambles) */
+.seccion-tipo {
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.tipo-header {
+    font-weight: 600;
+    border: none;
+}
+
+.tipo-header h5 {
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.tipo-body {
+    padding: 1.5rem !important;
+}
+
+/* Ajustes para 6 columnas */
+@media (min-width: 768px) and (max-width: 1199px) {
+    .stat-card h3 {
+        font-size: 1.6rem;
+    }
+    .stat-card small {
+        font-size: 0.75rem;
+    }
+    .stat-mini h4 {
+        font-size: 1.3rem;
+    }
+}
+
+@media (min-width: 1200px) {
+    .stat-card {
+        min-height: 100px;
+    }
+}
+
+/* Cards principales */
+.card {
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    border: none;
+    margin-bottom: 20px;
+}
+
+.card-header {
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+    padding: 15px 20px;
+}
+
+.card-header h4 {
+    margin: 0;
+    font-size: 1.3rem;
+}
+
+/* Estilos mejorados para el área de filtros */
+.bg-gradient-warning {
+    background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+    box-shadow: 0 3px 10px rgba(255, 193, 7, 0.3);
+}
+
+.bg-gradient-danger {
+    background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+    box-shadow: 0 3px 10px rgba(220, 53, 69, 0.3);
+}
+
+.card-body.bg-light {
+    background-color: #f8f9fa !important;
+    border-bottom-left-radius: 10px;
+    border-bottom-right-radius: 10px;
+}
+
+/* Estilos para los selects y inputs del filtro */
+.form-select-lg,
+.form-control-lg {
+    border-radius: 8px;
+    font-size: 1rem;
+    padding: 0.75rem 1rem;
+    transition: all 0.3s ease;
+    background-color: white;
+}
+
+.form-select-lg:focus,
+.form-control-lg:focus {
+    border-color: #ffc107;
+    box-shadow: 0 0 0 0.25rem rgba(255, 193, 7, 0.25);
+    transform: translateY(-2px);
+}
+
+.form-select-lg:hover,
+.form-control-lg:hover {
+    border-color: #ff9800;
+}
+
+.border-2 {
+    border-width: 2px !important;
+}
+
+/* Etiquetas de formulario mejoradas */
+.form-label {
+    margin-bottom: 0.5rem;
+    font-size: 0.95rem;
+    letter-spacing: 0.3px;
+}
+
+.form-label i {
+    color: #ffc107;
+}
+
+/* Botones de filtro mejorados */
+.btn-warning {
+    background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+    border: none;
+    color: #000;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-warning:hover {
+    background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(255, 152, 0, 0.4);
+    color: #000;
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+    border: none;
+    color: #fff;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-danger:hover {
+    background: linear-gradient(135deg, #c82333 0%, #bd2130 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(220, 53, 69, 0.4);
+    color: #fff;
+}
+
+.btn-outline-secondary {
+    border-width: 2px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-outline-secondary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(108, 117, 125, 0.3);
+}
+
+/* Animación para los campos de filtro */
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.card-body.bg-light > .row {
+    animation: slideIn 0.4s ease;
+}
+
+/* Tablas */
+.table-responsive {
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.table {
+    margin-bottom: 0;
+}
+
+.table thead th {
+    background-color: #212529;
+    color: white;
+    font-weight: 600;
+    padding: 12px;
+    text-align: center;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.table tbody td {
+    padding: 10px;
+    vertical-align: middle;
+    text-align: center;
+}
+
+.table-hover tbody tr {
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.table-hover tbody tr:hover {
+    background-color: rgba(220, 53, 69, 0.1);
+}
+
+/* ======== ESTILOS PARA LA TABLA DE FOLIOS (RESPONSIVE MEJORADO) ======== */
+
+/* Contenedor de la tabla */
+.folios-container {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+
+/* Header de la tabla */
+.folios-header {
+    background: linear-gradient(135deg, #0dcaf0 0%, #0a9bb9 100%);
+    color: white;
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.folios-header h5 {
+    margin: 0;
+    font-weight: 600;
+    font-size: 1.1rem;
+}
+
+.folios-badge {
+    background: rgba(255,255,255,0.2);
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
+
+/* Tabla wrapper - Scroll horizontal y vertical */
+.table-wrapper {
+    overflow: auto;
+    max-height: 600px;
+    width: 100%;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Tabla de folios */
+.folios-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 0;
+    font-size: 0.95rem;
+}
+
+/* Header fijo */
+.folios-table thead {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: #212529;
+}
+
+.folios-table thead th {
+    background: #212529;
+    color: white;
+    padding: 12px 10px;
+    text-align: center;
+    vertical-align: middle;
+    white-space: nowrap;
+    font-weight: 600;
+    border-bottom: 2px solid #0dcaf0;
+    font-size: 0.85rem;
+    min-width: 80px;
+}
+
+/* Cuerpo de tabla */
+.folios-table tbody tr {
+    border-bottom: 1px solid #dee2e6;
+    transition: background-color 0.2s ease;
+}
+
+.folios-table tbody tr:hover {
+    background-color: rgba(13, 202, 240, 0.1);
+}
+
+.folios-table tbody td {
+    padding: 10px;
+    text-align: center;
+    vertical-align: middle;
+    word-wrap: break-word;
+}
+
+/* Definir anchos mínimos de columnas */
+.col-num {
+    width: 50px;
+    min-width: 50px;
+    text-align: center;
+    font-weight: 600;
+    color: #666;
+}
+
+.col-id {
+    width: 90px;
+    min-width: 90px;
+}
+
+.col-folio {
+    width: 120px;
+    min-width: 120px;
+}
+
+.col-area {
+    width: 70px;
+    min-width: 70px;
+}
+
+.col-numero {
+    width: 70px;
+    min-width: 70px;
+}
+
+.col-accion {
+    width: 110px;
+    min-width: 110px;
+}
+
+.col-descripcion {
+    min-width: 250px;
+    text-align: left;
+    max-width: 250px;
+    word-wrap: break-word;
+    white-space: normal;
+}
+
+.col-fecha-registro {
+    width: 150px;
+    min-width: 150px;
+    font-size: 0.85rem;
+}
+
+.col-fecha-inspeccion {
+    width: 120px;
+    min-width: 120px;
+}
+
+.col-gic-ib {
+    width: 100px;
+    min-width: 100px;
+}
+
+.col-proceso {
+    width: 130px;
+    min-width: 130px;
+    text-align: left;
+}
+
+.col-inspector {
+    width: 110px;
+    min-width: 110px;
+}
+
+/* Badges para la tabla */
+.badge-folio {
+    background: #0d6efd;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    display: inline-block;
+    white-space: nowrap;
+}
+
+.badge-id {
+    background: #6c757d;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    white-space: nowrap;
+}
+
+.badge-accion {
+    background: #ffc107;
+    color: #000;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.badge-gic-ib {
+    background: #17a2b8;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* Mensaje vacío */
+.empty-message {
+    text-align: center;
+    padding: 40px 20px;
+    color: #6c757d;
+}
+
+.empty-message i {
+    font-size: 2rem;
+    margin-bottom: 10px;
+    opacity: 0.5;
+}
+
+/* Scrollbar personalizado - WebKit */
+.table-wrapper::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+.table-wrapper::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+.table-wrapper::-webkit-scrollbar-thumb {
+    background: #0dcaf0;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.table-wrapper::-webkit-scrollbar-thumb:hover {
+    background: #0a9bb9;
+}
+
+/* Firefox */
+.table-wrapper {
+    scrollbar-width: thin;
+    scrollbar-color: #0dcaf0 #f1f1f1;
+}
+
+/* ======== FIN: Estilos para tabla de folios ======== */
+
+/* Badges */
+.badge {
+    padding: 6px 12px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    border-radius: 6px;
+}
+
+/* Colores para porcentajes de PNC */
+.text-success {
+    color: #198754 !important;
+    font-weight: 700;
+}
+
+.text-warning {
+    color: #ffc107 !important;
+    font-weight: 700;
+}
+
+.text-danger {
+    color: #dc3545 !important;
+    font-weight: 700;
+}
+
+.text-primary {
+    color: #0d6efd !important;
+}
+
+/* Tooltip para porcentajes */
+.table tbody td.fw-bold {
+    font-weight: 600;
+}
+
+/* Input groups */
+.input-group {
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.input-group .form-control {
+    border: 1px solid #dee2e6;
+}
+
+.input-group .form-control:focus {
+    border-color: #dc3545;
+    box-shadow: none;
+}
+
+/* Botones */
+.btn-sm {
+    padding: 5px 12px;
+    font-size: 0.85rem;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+}
+
+.btn-sm:hover {
+    transform: scale(1.05);
+}
+
+/* Modales */
+.modal-content {
+    border-radius: 10px;
+    border: none;
+    box-shadow: 0 5px 25px rgba(0,0,0,0.3);
+}
+
+.modal-header {
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+    padding: 20px;
+}
+
+.modal-body {
+    padding: 20px;
+}
+
+.modal-xl {
+    max-width: 1200px;
+}
+
+/* Animaciones */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.vista-contenido {
+    animation: fadeIn 0.4s ease;
+}
+
+/* Alerts personalizados */
+.alert {
+    border-radius: 8px;
+    border: none;
+}
+
+.alert-info {
+    background-color: #e7f3ff;
+    color: #004085;
+}
+
+/* Scrollbar personalizado general */
+.table-responsive::-webkit-scrollbar {
+    height: 8px;
+    width: 8px;
+}
+
+.table-responsive::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+.table-responsive::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 10px;
+}
+
+.table-responsive::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+/* Sombras suaves para cards de filtro */
+.shadow {
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+}
+
+/* Efecto hover para el card completo de filtros */
+.card:hover {
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    transition: box-shadow 0.3s ease;
+}
+
+/* Asegurar que el botón Ver Folios se vea bien */
+.btn-light {
+    background-color: #f8f9fa;
+    border-color: #f8f9fa;
+    transition: all 0.3s ease;
+}
+
+.btn-light:hover {
+    background-color: #e2e6ea;
+    border-color: #dae0e5;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+/* Alert de total de folios */
+.alert-info {
+    background: linear-gradient(135deg, #d1ecf1 0%, #bee5eb 100%);
+    border: 2px solid #0dcaf0;
+}
+
+/* ======== RESPONSIVE - TABLETS Y MÓVILES ======== */
+
+@media (max-width: 1024px) {
+    .stat-card h3 {
+        font-size: 1.5rem;
+    }
+
+    .col-descripcion {
+        min-width: 200px;
+        max-width: 200px;
+    }
+
+    .folios-table thead th {
+        padding: 10px 6px;
+        font-size: 0.75rem;
+    }
+
+    .folios-table tbody td {
+        padding: 8px 6px;
+        font-size: 0.9rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .container {
+        padding: 10px;
+    }
+
+    .stat-card h3 {
+        font-size: 1.3rem;
+    }
+    
+    .btn-lg {
+        padding: 8px 16px;
+        font-size: 0.95rem;
+    }
+    
+    .table {
+        font-size: 0.8rem;
+    }
+    
+    .table thead th,
+    .table tbody td {
+        padding: 6px 4px;
+    }
+    
+    .modal-xl {
+        max-width: 95%;
+    }
+
+    .form-select-lg,
+    .form-control-lg {
+        font-size: 0.9rem;
+        padding: 0.6rem 0.8rem;
+    }
+
+    /* Ajustes para tabla de folios en móvil */
+    .table-wrapper {
+        max-height: 400px;
+        overflow-x: auto;
+        overflow-y: auto;
+    }
+
+    .folios-header {
+        flex-direction: column;
+        gap: 10px;
+        text-align: center;
+        padding: 15px;
+    }
+
+    .folios-header div:first-child {
+        width: 100%;
+    }
+
+    .folios-badge {
+        width: 100%;
+        text-align: center;
+    }
+
+    .folios-table thead th {
+        padding: 8px 4px;
+        font-size: 0.7rem;
+        min-width: 70px;
+    }
+
+    .folios-table tbody td {
+        padding: 6px 4px;
+        font-size: 0.8rem;
+    }
+
+    .col-num {
+        width: 40px;
+        min-width: 40px;
+    }
+
+    .col-id {
+        width: 70px;
+        min-width: 70px;
+    }
+
+    .col-folio {
+        width: 100px;
+        min-width: 100px;
+    }
+
+    .col-descripcion {
+        min-width: 180px;
+        max-width: 180px;
+    }
+
+    .col-fecha-registro {
+        width: 120px;
+        min-width: 120px;
+    }
+
+    .col-fecha-inspeccion {
+        width: 100px;
+        min-width: 100px;
+    }
+
+    .col-proceso {
+        width: 110px;
+        min-width: 110px;
+    }
+
+    .col-inspector {
+        width: 100px;
+        min-width: 100px;
+    }
+
+    .badge-folio,
+    .badge-id,
+    .badge-accion,
+    .badge-gic-ib {
+        font-size: 0.7rem;
+        padding: 3px 6px;
+    }
+
+    .empty-message {
+        padding: 20px 10px;
+    }
+
+    .empty-message i {
+        font-size: 1.5rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .container {
+        padding: 5px;
+    }
+
+    h2 {
+        font-size: 1.5rem;
+    }
+
+    .stat-card h3 {
+        font-size: 1.1rem;
+    }
+
+    .card {
+        margin-bottom: 15px;
+    }
+
+    .card-header {
+        padding: 10px 15px;
+    }
+
+    .btn-lg {
+        padding: 6px 12px;
+        font-size: 0.85rem;
+    }
+
+    .table-wrapper {
+        max-height: 300px;
+    }
+
+    .folios-table thead th,
+    .folios-table tbody td {
+        padding: 5px 3px;
+        font-size: 0.7rem;
+        min-width: 60px;
+    }
+
+    .col-num {
+        width: 35px;
+        min-width: 35px;
+    }
+
+    .col-descripcion {
+        min-width: 150px;
+        max-width: 150px;
+    }
+
+    .badge-folio,
+    .badge-id,
+    .badge-accion,
+    .badge-gic-ib {
+        font-size: 0.65rem;
+        padding: 2px 4px;
+    }
+}
+
+/* Columna Proceso Origen */
+.col-proceso-origen {
+    width: 140px;
+    min-width: 140px;
+    text-align: center;
+}
+
+/* Badge para Proceso Origen */
+.badge-proceso {
+    background: linear-gradient(135deg, #6f42c1, #5a32a3);
+    color: white;
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    display: inline-block;
+    white-space: nowrap;
+    box-shadow: 0 2px 4px rgba(111, 66, 193, 0.3);
+}
+
+/* Colores específicos por proceso origen */
+.badge-proceso[data-proceso="Produccion"],
+.badge-proceso:contains("Producción") {
+    background: linear-gradient(135deg, #17a2b8, #138496);
+}
+
+/* Responsive - Ajustar tabla para móviles */
+@media (max-width: 1024px) {
+    .col-proceso-origen {
+        width: 120px;
+        min-width: 120px;
+    }
+
+    .badge-proceso {
+        font-size: 0.7rem;
+        padding: 4px 8px;
+    }
+}
+
+@media (max-width: 768px) {
+    .col-proceso-origen {
+        width: 100px;
+        min-width: 100px;
+    }
+
+    .folios-table thead th {
+        font-size: 0.7rem;
+    }
+
+    .folios-table tbody td {
+        font-size: 0.8rem;
+    }
+
+    .badge-proceso {
+        font-size: 0.65rem;
+        padding: 3px 6px;
+    }
+}
+
+@media (max-width: 480px) {
+    .col-proceso-origen {
+        width: 90px;
+        min-width: 90px;
+    }
+
+    .badge-proceso {
+        font-size: 0.6rem;
+        padding: 2px 4px;
+    }
+}
+
+/* ======== CONTENEDOR DE CHECKBOXES PROCESO ORIGEN ======== */
+
+#contenedorProcesoOrigen {
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    border: 2px solid #dee2e6 !important;
+}
+
+#contenedorProcesoOrigen .card-body {
+    padding: 1.75rem !important;
+}
+
+#contenedorCheckboxesProcesos .form-check {
+    padding: 0.5rem 0;
+    margin-bottom: 0.25rem !important;
+}
+
+#contenedorCheckboxesProcesos .form-check-input {
+    width: 1.1em;
+    height: 1.1em;
+    cursor: pointer;
+    margin-top: 0.2em;
+    flex-shrink: 0;
+}
+
+#contenedorCheckboxesProcesos .form-check-input:checked {
+    background-color: #ffc107;
+    border-color: #ffc107;
+}
+
+#contenedorCheckboxesProcesos .form-check-label {
+    cursor: pointer;
+    user-select: none;
+    margin-left: 0.6rem;
+    font-size: 0.9rem;
+    color: #495057;
+    padding-top: 0.2rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    #contenedorProcesoOrigen {
+        max-height: 150px;
+    }
+    
+    #contenedorCheckboxesProcesos .form-check-input {
+        width: 1.2em;
+        height: 1.2em;
+    }
+}

@@ -1,0 +1,165 @@
+CREATE DATABASE ac_SISTEMA
+CHARACTER SET utf8mb4
+COLLATE utf8mb4_general_ci;
+
+USE ac_SISTEMA
+
+CREATE TABLE usuarios (
+    id INT(11) NOT NULL AUTO_INCREMENT,
+    empresa VARCHAR(100) NOT NULL,
+    usuario VARCHAR(100) NOT NULL,
+    alias VARCHAR(50),
+    contrasena VARCHAR(255) NOT NULL,
+    rol ENUM('administrador','inspector') NOT NULL,
+    creado_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE `soldadores` (
+  `id` INT(11) NOT NULL AUTO_INCREMENT,
+  `ensamble` VARCHAR(10) NULL,
+  `nombre` VARCHAR(100) NULL,
+  `apellido` VARCHAR(100) NULL,
+  `empresa` VARCHAR(200) NULL,
+  `numero_soldador` VARCHAR(4) NULL,
+  `tipos_fabricacion` VARCHAR(50) NULL,
+  `fabricacion_1` TEXT NULL,
+  `fabricacion_2` TEXT NULL,
+  `fabricacion_3` TEXT NULL,
+  `fabricacion_4` TEXT NULL,
+  `procesos_soldadura` VARCHAR(100) NULL,
+  `certificado` ENUM('CERTIFICADO','SIN CERTIFICACIÓN') NULL,
+  `estatus` ENUM('ACTIVO','INACTIVO') NULL,
+  `fecha_registro` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `fecha_actualizacion` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+
+CREATE TABLE `inspecciones` (
+    -- CAMPOS PRINCIPALES DE IDENTIFICACIÓN
+    `id` INT(11) NOT NULL AUTO_INCREMENT,
+    `inspector` VARCHAR(100) NOT NULL, -- Valor de $_SESSION['usuario']
+    `fecha_inspeccion` DATE NOT NULL,
+    `hora_inicio` TIME NOT NULL,
+    `hora_fin` TIME NOT NULL,
+    `gic` VARCHAR(4) NOT NULL,
+    `ib` VARCHAR(4) NOT NULL,
+    `proceso` VARCHAR(50) NOT NULL,
+    `subcategoria` VARCHAR(100) NOT NULL,
+
+    -- CAMPOS OCULTOS Y DE APOYO (Para uso de la lógica PHP/JS)
+    `inspeccion_id_ref` INT(11) NULL, -- Referencia si es una edición/actualización (inspeccion_id)
+    `aplico_muestra` TINYINT(1) NOT NULL DEFAULT 0, -- 0 o 1 (aplico_muestra)
+    `aplico_prueba` TINYINT(1) NOT NULL DEFAULT 0,  -- 0 o 1 (aplico_prueba)
+    `tipo_fabricacion` VARCHAR(50) NULL, -- (tipo_fabricacion)
+    `categoria_fabricacion` VARCHAR(50) NULL, -- (categoria_fabricacion)
+    `aplico_especial` TINYINT(1) NOT NULL DEFAULT 0, -- 0 o 1 (aplico_especial)
+    `aplico_soldadura` TINYINT(1) NOT NULL DEFAULT 0, -- 0 o 1 (aplico_soldadura)
+
+    -- SECCIÓN 2: CONTROLES ESPECIALES POR PROCESO (CNC y Pintura)
+    `aplica_muestra_select` ENUM('si', 'no') NULL,
+    `aplica_prueba_select` ENUM('si', 'no') NULL,
+    `tipos_prueba_pintura` TEXT NULL, -- Para guardar 'Espesor,Adherencia,Destructiva' (se unen en PHP)
+
+    -- SECCIÓN 5: VALIDACIÓN DE PLANTILLA
+    `validando_plantilla` ENUM('Si', 'No') NULL,
+
+    -- SECCIÓN 7: PRUEBAS ESPECIALES
+    `aplica_especial_select` ENUM('si', 'no') NULL,
+    `tipos_especial` TEXT NULL, -- Para guardar 'Dureza,Funcionamiento,Otro' (se unen en PHP)
+
+    -- SECCIÓN 7.1: CONTROLES DE SOLDADURA
+    `aplica_soldadura_select` ENUM('si', 'no') NULL,
+    `numero_soldador` VARCHAR(10) NULL,
+    `soldadura_cumple_select` ENUM('si', 'no') NULL,
+    `discontinuidades` TEXT NULL, -- Para guardar 'SIE,SO,FC,TR' (se unen en PHP)
+
+    -- SECCIÓN 9.1: DATOS DE MAQUILA
+    `proveedor` VARCHAR(255) NULL,
+    `orden_compra` VARCHAR(5) NULL,
+
+    -- SECCIÓN 10: ÁREA DE ENSAMBLE
+    `area_ensamble` ENUM('E1', 'E2', 'E3', 'E4') NULL,
+
+    -- SECCIÓN 9: GESTIÓN DE FOLIOS (Referencia si se enviaron folios)
+    `aplica_folio_select` ENUM('si', 'no') NULL,
+    -- NOTA: Los folios dinámicos deben ir en una tabla separada (ver recomendación).
+
+    -- SECCIÓN 8: CANTIDADES DE INSPECCIÓN
+    `cantidad_revisadas` INT(11) NOT NULL,
+    `cantidad_liberado` INT(11) NULL,
+    `cantidad_pnc` INT(11) NULL,
+    `cantidad_retrabajo` INT(11) NULL,
+    `cantidad_reproceso` INT(11) NULL,
+    `cantidad_concesion` INT(11) NULL,
+
+    -- REGISTRO DE TIEMPO
+    `fecha_registro` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `fecha_actualizacion` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (`id`),
+    INDEX `idx_proceso` (`proceso`),
+    INDEX `idx_gic` (`gic`),
+    INDEX `idx_ib` (`ib`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+
+CREATE TABLE `inspecciones_folios` (
+  `id` INT(11) NOT NULL AUTO_INCREMENT,
+  `inspeccion_id` INT(11) NOT NULL, -- Clave foránea para enlazar con la tabla 'inspecciones'
+  `folio_numero` VARCHAR(50) NOT NULL,
+  `tipo_folio` VARCHAR(50) NULL, -- Si tienes un tipo asociado al folio
+  PRIMARY KEY (`id`),
+  FOREIGN KEY (`inspeccion_id`) REFERENCES `inspecciones`(`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+SISTEMA_AC/
+├── assets/
+│   ├── css/
+│   │   ├── dashboard.css
+│   │   ├── index.css
+│   │   └── login.css
+│   ├── img/
+│   │   └── logocapri.png
+│   └── js/
+│       └── dashboard.js
+├── auth/
+│   ├── AuthController.php
+│   ├── logout.php
+│   ├── UsuarioModel.php
+│   └── ValidarLogin.php
+├── config/
+│   └── database.php
+├── includes/
+│   ├── footer.php
+│   ├── header.php
+│   └── sidebar.php
+├── modules/
+│   ├── evaluacion/
+│   ├── gestionar_usuarios/
+│   │   ├── gestionar_usuarios.css
+│   │   ├── gestionar_usuarios.js
+│   │   ├── gestionar_usuarios.php
+│   │   ├── tabla_usuarios.php
+│   │   ├── UsuarioController.php
+│   │   └── UsuarioModel.php
+│   ├── indicadores/
+│   ├── inicio/
+│   │   └── inicio.php
+│   ├── inspecciones_realizadas/
+│   ├── perfil/
+│   │   ├── perfil.php
+│   │   ├── PerfilController.php
+│   │   └── PerfilModel.php
+│   ├── producto_no_conforme/
+│   ├── registrar_inspecciones/
+│   │   ├── InspeccionController.php
+│   │   ├── InspeccionModel.php
+│   │   ├── registrar_inspecciones.css
+│   │   ├── registrar_inspecciones.js
+│   │   └── registrar_inspecciones.php
+│   └── soldadores/
+├── dashboard.php
+├── index.php
+└── login.php

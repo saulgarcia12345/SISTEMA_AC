@@ -1,0 +1,225 @@
+CREATE DATABASE appweb_ac
+CHARACTER SET utf8mb4
+COLLATE utf8mb4_general_ci;
+
+USE appweb_ac
+
+
+CREATE TABLE usuarios (
+    id INT(11) NOT NULL AUTO_INCREMENT,
+    empresa VARCHAR(100) NOT NULL,
+    usuario VARCHAR(100) NOT NULL,
+    alias VARCHAR(50),
+    contrasena VARCHAR(255) NOT NULL,
+    rol ENUM('administrador','inspector') NOT NULL,
+    creado_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE `soldadores` (
+  `id` INT(11) NOT NULL AUTO_INCREMENT,
+  `ensamble` VARCHAR(10) NULL,
+  `nombre` VARCHAR(100) NULL,
+  `apellido` VARCHAR(100) NULL,
+  `empresa` VARCHAR(200) NULL,
+  `numero_soldador` VARCHAR(4) NULL,
+  `tipos_fabricacion` VARCHAR(50) NULL,
+  `fabricacion_1` TEXT NULL,
+  `fabricacion_2` TEXT NULL,
+  `fabricacion_3` TEXT NULL,
+  `fabricacion_4` TEXT NULL,
+  `procesos_soldadura` VARCHAR(100) NULL,
+  `certificado` ENUM('CERTIFICADO','SIN CERTIFICACIÓN') NULL,
+  `estatus` ENUM('ACTIVO','INACTIVO') NULL,
+  `fecha_registro` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `fecha_actualizacion` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE IF NOT EXISTS appweb_ac.inspecciones (
+    -- Clave primaria
+    id INT(11) NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    
+    -- Relaciones con otras tablas
+    inspector_id INT(11) NOT NULL COMMENT 'FK a usuarios.id',
+    soldador_id INT(11) NULL COMMENT 'FK a soldadores.id (NULL si no aplica)',
+    
+    -- SECCIÓN 1: PROCESO Y SUBPROCESOS
+    proceso VARCHAR(50) NOT NULL COMMENT 'Proceso principal',
+    subproceso_nivel_1 VARCHAR(100) DEFAULT 'N/A' COMMENT 'Primer nivel de subproceso',
+    subproceso_nivel_2 VARCHAR(100) DEFAULT 'N/A' COMMENT 'Segundo nivel de subproceso',
+    
+    -- SECCIÓN 2: FECHA Y HORA
+    fecha DATE NOT NULL COMMENT 'Fecha de inspección',
+    hora_inicio TIME NOT NULL COMMENT 'Hora de inicio',
+    hora_fin TIME NOT NULL COMMENT 'Hora de término',
+    
+    -- SECCIÓN 3: CÓDIGOS DE IDENTIFICACIÓN
+    gic VARCHAR(4) NOT NULL COMMENT 'Código GIC',
+    ib VARCHAR(4) NOT NULL COMMENT 'Código IB',
+    
+    -- SECCIÓN 4: SUBCATEGORÍA E INSPECCIÓN
+    subcategoria VARCHAR(100) NOT NULL COMMENT 'Lo que se inspeccionó',
+    tipo_fabricacion INT DEFAULT 0 COMMENT 'Tipo de fabricación (1-4, 0=N/A)',
+    categoria_fabricacion VARCHAR(50) DEFAULT 'N/A' COMMENT 'Categoría de fabricación',
+    tipo_inspeccion VARCHAR(20) NOT NULL COMMENT 'Piezas o Ensamble',
+    
+    -- SECCIÓN 5: CONTROLES ESPECIALES - CNC (MUESTRA)
+    aplica_muestra_select VARCHAR(3) DEFAULT 'N/A' COMMENT 'si/no - Aplica muestra',
+    
+    -- SECCIÓN 6: CONTROLES ESPECIALES - PINTURA (PRUEBA)
+    aplica_prueba_select VARCHAR(3) DEFAULT 'N/A' COMMENT 'si/no - Aplica prueba',
+    tipos_prueba JSON DEFAULT NULL COMMENT 'Array de tipos de prueba (Espesor, Adherencia, Destructiva)',
+    
+    -- SECCIÓN 7: VALIDACIÓN DE PLANTILLA
+    validando_plantilla VARCHAR(3) DEFAULT 'N/A' COMMENT 'Si/No - Validó plantilla (sub-ensamble)',
+    
+    -- SECCIÓN 8: PRUEBAS ESPECIALES
+    aplica_especial_select VARCHAR(3) DEFAULT 'N/A' COMMENT 'si/no - Aplica prueba especial',
+    tipos_especial JSON DEFAULT NULL COMMENT 'Array de tipos de prueba especial',
+    
+    -- SECCIÓN 9: SOLDADURA
+    aplica_soldadura_select VARCHAR(3) DEFAULT 'N/A' COMMENT 'si/no - Aplica soldadura',
+    numero_soldador VARCHAR(50) DEFAULT 'N/A' COMMENT 'Número del soldador',
+    soldadura_cumple_select VARCHAR(3) DEFAULT 'N/A' COMMENT 'si/no - Cumple soldadura',
+    discontinuidades JSON DEFAULT NULL COMMENT 'Array de discontinuidades encontradas',
+    
+    -- SECCIÓN 10: CANTIDADES
+    cantidad INT NOT NULL COMMENT 'Cantidad revisadas',
+    cantidad_liberado INT DEFAULT 0 COMMENT 'Cantidad liberadas',
+    cantidad_pnc INT DEFAULT 0 COMMENT 'Cantidad en PNC',
+    cantidad_retrabajo INT DEFAULT 0 COMMENT 'Cantidad de retrabajo',
+    cantidad_reproceso INT DEFAULT 0 COMMENT 'Cantidad de reproceso',
+    cantidad_concesion INT DEFAULT 0 COMMENT 'Cantidad LBC',
+    
+    -- SECCIÓN 11: FOLIOS
+    aplica_folio_select VARCHAR(3) DEFAULT 'N/A' COMMENT 'si/no - Aplica folio',
+    
+    -- SECCIÓN 12: MAQUILA
+    proveedor VARCHAR(200) DEFAULT 'N/A' COMMENT 'Nombre del proveedor (solo maquila)',
+    orden_compra INT(5) DEFAULT 0 COMMENT 'Orden de compra (solo maquila)',
+    
+    -- SECCIÓN 13: ENSAMBLE
+    ensamble VARCHAR(10) DEFAULT 'N/A' COMMENT 'Área de ensamble (E1, E2, E3, E4)',
+    
+    -- SECCIÓN 14: AUDITORÍA
+    fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP COMMENT 'Fecha de creación del registro',
+    fecha_actualizacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT 'Última actualización',
+    
+    -- Índices para optimización
+    INDEX idx_inspector (inspector_id),
+    INDEX idx_soldador (soldador_id),
+    INDEX idx_fecha (fecha),
+    INDEX idx_proceso (proceso),
+    INDEX idx_gic_ib (gic, ib),
+    INDEX idx_tipo_inspeccion (tipo_inspeccion),
+    INDEX idx_subcategoria (subcategoria),
+    
+    -- Llaves foráneas
+    CONSTRAINT fk_inspecciones_inspector 
+        FOREIGN KEY (inspector_id) 
+        REFERENCES appweb_ac.usuarios(id)
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE,
+        
+    CONSTRAINT fk_inspecciones_soldador 
+        FOREIGN KEY (soldador_id) 
+        REFERENCES appweb_ac.soldadores(id)
+        ON DELETE SET NULL
+        ON UPDATE CASCADE
+        
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci 
+COMMENT='Tabla principal de inspecciones de calidad';
+
+
+-- ----------------------------------------------------------------------------
+-- TABLA RELACIONADA: INSPECCIONES_FOLIOS
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS appweb_ac.inspecciones_folios (
+    -- Clave primaria
+    id INT(11) NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    
+    -- Relación con inspección
+    inspeccion_id INT(11) NOT NULL COMMENT 'FK a inspecciones.id',
+    
+    -- Datos del folio
+    folio_area VARCHAR(10) NOT NULL COMMENT 'Área del folio (AC, LOG, ENS-1, etc.)',
+    folio_numero VARCHAR(4) NOT NULL COMMENT 'Número del folio (0000-9999)',
+    folio_accion VARCHAR(50) NOT NULL COMMENT 'Acción del folio',
+    folio_descripcion TEXT NOT NULL COMMENT 'Descripción del problema o hallazgo',
+    
+    -- Auditoría
+    fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP COMMENT 'Fecha de creación',
+    
+    -- Índices
+    INDEX idx_inspeccion (inspeccion_id),
+    INDEX idx_folio_area (folio_area),
+    INDEX idx_folio_numero (folio_numero),
+    INDEX idx_folio_accion (folio_accion),
+    
+    -- Llave foránea
+    CONSTRAINT fk_folios_inspeccion 
+        FOREIGN KEY (inspeccion_id) 
+        REFERENCES appweb_ac.inspecciones(id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+        
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci 
+COMMENT='Folios de no conformidad asociados a inspecciones';
+
+
+-- ================================================================
+-- AGREGAR NUEVOS CAMPOS A LA TABLA INSPECCIONES
+-- ================================================================
+
+-- 1. Agregar campo para tiempo de duración de la inspección (en minutos)
+ALTER TABLE appweb_ac.inspecciones 
+ADD COLUMN duracion_minutos INT DEFAULT 0 COMMENT 'Duración de la inspección en minutos (calculado de hora_inicio a hora_fin)' 
+AFTER hora_fin;
+
+-- 2. Agregar campo para verificar si el soldador está autorizado
+ALTER TABLE appweb_ac.inspecciones 
+ADD COLUMN soldador_autorizado ENUM('si', 'no', 'N/A') DEFAULT 'N/A' COMMENT 'Indica si el soldador está autorizado para la categoría de fabricación inspeccionada' 
+AFTER soldador_id;
+
+-- Verificar que los campos se agregaron correctamente
+DESCRIBE appweb_ac.inspecciones;
+
+
+-- ================================================================
+-- AGREGAR CAMPO TIPO_HORARIO
+-- ================================================================
+ALTER TABLE appweb_ac.inspecciones 
+ADD COLUMN tipo_horario ENUM('normal', 'extra') DEFAULT 'extra' 
+COMMENT 'Tipo de horario de la inspección (normal o extra) calculado según reglas de jornada laboral' 
+AFTER duracion_minutos;
+
+-- Verificar que el campo se agregó correctamente
+DESCRIBE appweb_ac.inspecciones;
+
+
+
+
+
+
+
+
+
+
+
+
+ALTER TABLE inspecciones_folios 
+ADD COLUMN `folio_proceso_origen` varchar(50) NOT NULL DEFAULT 'N/A' COMMENT 'Proceso que genera la no conformidad: Produccion, Diseno y Desarrollo, Enbarques, Proveedores, Clientes';
+
+
+ALTER TABLE inspecciones_folios 
+ADD KEY `idx_proceso_origen` (`folio_proceso_origen`);
+
+
+
+-- Agregar campo activo a la tabla usuarios
+ALTER TABLE usuarios 
+ADD COLUMN activo TINYINT(1) DEFAULT 1 AFTER contrasena;
+
+-- Actualizar usuarios existentes para que estén activos
+UPDATE usuarios SET activo = 1 WHERE activo IS NULL;

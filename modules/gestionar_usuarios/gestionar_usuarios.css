@@ -1,0 +1,186 @@
+/* Contenedor principal */
+.container {
+    padding: 1.5rem;
+    max-width: 1200px;
+    margin: auto;
+}
+
+/* Título principal */
+h2.mb-2 {
+    font-weight: 600;
+    color: #0d6efd;
+    margin-bottom: 1.5rem;
+}
+
+/* Cards */
+.card {
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    border: none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+}
+
+.card-header {
+    font-weight: 500;
+    font-size: 1rem;
+    background: linear-gradient(135deg, #0d6efd, #20c997);
+    color: white;
+    border-top-left-radius: 12px;
+    border-top-right-radius: 12px;
+}
+
+/* Formulario */
+#formUsuario .form-control,
+#formUsuario .form-select {
+    border-radius: 8px;
+    transition: all 0.2s ease;
+}
+
+#formUsuario .form-control:focus,
+#formUsuario .form-select:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 5px rgba(13, 110, 253, 0.5);
+}
+
+/* Botones */
+#formUsuario button {
+    border-radius: 8px;
+    font-weight: 500;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+#formUsuario button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(13, 110, 253, 0.3);
+}
+
+/* Tabla scrollable */
+.tabla-scrollable {
+    max-height: 320px;
+    overflow-y: auto;
+    overflow-x: auto;
+    border-radius: 12px;
+}
+
+.tabla-scrollable table {
+    border-collapse: separate;
+    border-spacing: 0;
+    width: 100%;
+}
+
+.tabla-scrollable thead th {
+    position: sticky;
+    top: 0;
+    background-color: #0d6efd;
+    color: white;
+    z-index: 10;
+    font-weight: 600;
+}
+
+.tabla-scrollable tbody tr {
+    transition: background 0.2s ease;
+}
+
+.tabla-scrollable tbody tr:hover {
+    background-color: rgba(13, 110, 253, 0.1);
+}
+
+/* Usuarios inactivos con estilo diferente */
+.tabla-scrollable tbody tr.table-secondary {
+    opacity: 0.6;
+}
+
+.tabla-scrollable tbody tr.table-secondary:hover {
+    opacity: 1;
+    background-color: rgba(108, 117, 125, 0.1);
+}
+
+/* Botones de acción */
+.tabla-scrollable .btn-editar,
+.tabla-scrollable .btn-eliminar,
+.tabla-scrollable .btn-activar,
+.tabla-scrollable .btn-desactivar {
+    border-radius: 6px;
+    font-size: 0.85rem;
+    transition: all 0.2s ease;
+    margin: 2px;
+}
+
+.tabla-scrollable .btn-editar:hover {
+    background-color: #ffc107;
+    color: white;
+    transform: scale(1.05);
+}
+
+.tabla-scrollable .btn-eliminar:hover {
+    background-color: #dc3545;
+    color: white;
+    transform: scale(1.05);
+}
+
+.tabla-scrollable .btn-activar:hover {
+    background-color: #198754;
+    color: white;
+    transform: scale(1.05);
+}
+
+.tabla-scrollable .btn-desactivar:hover {
+    background-color: #6c757d;
+    color: white;
+    transform: scale(1.05);
+}
+
+/* Badges de estado */
+.badge {
+    font-size: 0.75rem;
+    padding: 0.35rem 0.65rem;
+    border-radius: 6px;
+}
+
+/* Mensajes */
+.alert {
+    border-radius: 8px;
+    padding: 0.7rem 1rem;
+    font-size: 0.9rem;
+}
+
+/* Scrollbar personalizado */
+.tabla-scrollable::-webkit-scrollbar {
+    width: 6px;
+}
+
+.tabla-scrollable::-webkit-scrollbar-track {
+    background: rgba(0,0,0,0.05);
+    border-radius: 10px;
+}
+
+.tabla-scrollable::-webkit-scrollbar-thumb {
+    background: rgba(13, 110, 253, 0.3);
+    border-radius: 10px;
+}
+
+.tabla-scrollable::-webkit-scrollbar-thumb:hover {
+    background: rgba(13, 110, 253, 0.6);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    #formUsuario .col-md-3 {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+
+    .tabla-scrollable {
+        max-height: 250px;
+    }
+    
+    .tabla-scrollable .btn {
+        font-size: 0.75rem;
+        padding: 0.25rem 0.5rem;
+    }
+}

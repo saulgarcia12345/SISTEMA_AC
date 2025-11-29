@@ -1,0 +1,2971 @@
+CREATE TABLE usuarios (
+    id INT(11) NOT NULL AUTO_INCREMENT,
+    empresa VARCHAR(100) NOT NULL,
+    usuario VARCHAR(100) NOT NULL,
+    alias VARCHAR(50),
+    contrasena VARCHAR(255) NOT NULL,
+    rol ENUM('administrador','inspector') NOT NULL,
+    creado_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE `soldadores` (
+  `id` INT(11) NOT NULL AUTO_INCREMENT,
+  `ensamble` VARCHAR(10) NULL,
+  `nombre` VARCHAR(100) NULL,
+  `apellido` VARCHAR(100) NULL,
+  `empresa` VARCHAR(200) NULL,
+  `numero_soldador` VARCHAR(4) NULL,
+  `tipos_fabricacion` VARCHAR(50) NULL,
+  `fabricacion_1` TEXT NULL,
+  `fabricacion_2` TEXT NULL,
+  `fabricacion_3` TEXT NULL,
+  `fabricacion_4` TEXT NULL,
+  `procesos_soldadura` VARCHAR(100) NULL,
+  `certificado` ENUM('CERTIFICADO','SIN CERTIFICACIÓN') NULL,
+  `estatus` ENUM('ACTIVO','INACTIVO') NULL,
+  `fecha_registro` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `fecha_actualizacion` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE IF NOT EXISTS ac_sistema.inspecciones (
+    -- Clave primaria
+    id INT(11) NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    
+    -- Relaciones con otras tablas
+    inspector_id INT(11) NOT NULL COMMENT 'FK a usuarios.id',
+    soldador_id INT(11) NULL COMMENT 'FK a soldadores.id (NULL si no aplica)',
+    
+    -- SECCIÓN 1: PROCESO Y SUBPROCESOS
+    proceso VARCHAR(50) NOT NULL COMMENT 'Proceso principal',
+    subproceso_nivel_1 VARCHAR(100) DEFAULT 'N/A' COMMENT 'Primer nivel de subproceso',
+    subproceso_nivel_2 VARCHAR(100) DEFAULT 'N/A' COMMENT 'Segundo nivel de subproceso',
+    
+    -- SECCIÓN 2: FECHA Y HORA
+    fecha DATE NOT NULL COMMENT 'Fecha de inspección',
+    hora_inicio TIME NOT NULL COMMENT 'Hora de inicio',
+    hora_fin TIME NOT NULL COMMENT 'Hora de término',
+    
+    -- SECCIÓN 3: CÓDIGOS DE IDENTIFICACIÓN
+    gic VARCHAR(4) NOT NULL COMMENT 'Código GIC',
+    ib VARCHAR(4) NOT NULL COMMENT 'Código IB',
+    
+    -- SECCIÓN 4: SUBCATEGORÍA E INSPECCIÓN
+    subcategoria VARCHAR(100) NOT NULL COMMENT 'Lo que se inspeccionó',
+    tipo_fabricacion INT DEFAULT 0 COMMENT 'Tipo de fabricación (1-4, 0=N/A)',
+    categoria_fabricacion VARCHAR(50) DEFAULT 'N/A' COMMENT 'Categoría de fabricación',
+    tipo_inspeccion VARCHAR(20) NOT NULL COMMENT 'Piezas o Ensamble',
+    
+    -- SECCIÓN 5: CONTROLES ESPECIALES - CNC (MUESTRA)
+    aplica_muestra_select VARCHAR(3) DEFAULT 'N/A' COMMENT 'si/no - Aplica muestra',
+    
+    -- SECCIÓN 6: CONTROLES ESPECIALES - PINTURA (PRUEBA)
+    aplica_prueba_select VARCHAR(3) DEFAULT 'N/A' COMMENT 'si/no - Aplica prueba',
+    tipos_prueba JSON DEFAULT NULL COMMENT 'Array de tipos de prueba (Espesor, Adherencia, Destructiva)',
+    
+    -- SECCIÓN 7: VALIDACIÓN DE PLANTILLA
+    validando_plantilla VARCHAR(3) DEFAULT 'N/A' COMMENT 'Si/No - Validó plantilla (sub-ensamble)',
+    
+    -- SECCIÓN 8: PRUEBAS ESPECIALES
+    aplica_especial_select VARCHAR(3) DEFAULT 'N/A' COMMENT 'si/no - Aplica prueba especial',
+    tipos_especial JSON DEFAULT NULL COMMENT 'Array de tipos de prueba especial',
+    
+    -- SECCIÓN 9: SOLDADURA
+    aplica_soldadura_select VARCHAR(3) DEFAULT 'N/A' COMMENT 'si/no - Aplica soldadura',
+    numero_soldador VARCHAR(50) DEFAULT 'N/A' COMMENT 'Número del soldador',
+    soldadura_cumple_select VARCHAR(3) DEFAULT 'N/A' COMMENT 'si/no - Cumple soldadura',
+    discontinuidades JSON DEFAULT NULL COMMENT 'Array de discontinuidades encontradas',
+    
+    -- SECCIÓN 10: CANTIDADES
+    cantidad INT NOT NULL COMMENT 'Cantidad revisadas',
+    cantidad_liberado INT DEFAULT 0 COMMENT 'Cantidad liberadas',
+    cantidad_pnc INT DEFAULT 0 COMMENT 'Cantidad en PNC',
+    cantidad_retrabajo INT DEFAULT 0 COMMENT 'Cantidad de retrabajo',
+    cantidad_reproceso INT DEFAULT 0 COMMENT 'Cantidad de reproceso',
+    cantidad_concesion INT DEFAULT 0 COMMENT 'Cantidad LBC',
+    
+    -- SECCIÓN 11: FOLIOS
+    aplica_folio_select VARCHAR(3) DEFAULT 'N/A' COMMENT 'si/no - Aplica folio',
+    
+    -- SECCIÓN 12: MAQUILA
+    proveedor VARCHAR(200) DEFAULT 'N/A' COMMENT 'Nombre del proveedor (solo maquila)',
+    orden_compra INT(5) DEFAULT 0 COMMENT 'Orden de compra (solo maquila)',
+    
+    -- SECCIÓN 13: ENSAMBLE
+    ensamble VARCHAR(10) DEFAULT 'N/A' COMMENT 'Área de ensamble (E1, E2, E3, E4)',
+    
+    -- SECCIÓN 14: AUDITORÍA
+    fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP COMMENT 'Fecha de creación del registro',
+    fecha_actualizacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT 'Última actualización',
+    
+    -- Índices para optimización
+    INDEX idx_inspector (inspector_id),
+    INDEX idx_soldador (soldador_id),
+    INDEX idx_fecha (fecha),
+    INDEX idx_proceso (proceso),
+    INDEX idx_gic_ib (gic, ib),
+    INDEX idx_tipo_inspeccion (tipo_inspeccion),
+    INDEX idx_subcategoria (subcategoria),
+    
+    -- Llaves foráneas
+    CONSTRAINT fk_inspecciones_inspector 
+        FOREIGN KEY (inspector_id) 
+        REFERENCES ac_sistema.usuarios(id)
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE,
+        
+    CONSTRAINT fk_inspecciones_soldador 
+        FOREIGN KEY (soldador_id) 
+        REFERENCES ac_sistema.soldadores(id)
+        ON DELETE SET NULL
+        ON UPDATE CASCADE
+        
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci 
+COMMENT='Tabla principal de inspecciones de calidad';
+
+
+-- ----------------------------------------------------------------------------
+-- TABLA RELACIONADA: INSPECCIONES_FOLIOS
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS ac_sistema.inspecciones_folios (
+    -- Clave primaria
+    id INT(11) NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    
+    -- Relación con inspección
+    inspeccion_id INT(11) NOT NULL COMMENT 'FK a inspecciones.id',
+    
+    -- Datos del folio
+    folio_area VARCHAR(10) NOT NULL COMMENT 'Área del folio (AC, LOG, ENS-1, etc.)',
+    folio_numero VARCHAR(4) NOT NULL COMMENT 'Número del folio (0000-9999)',
+    folio_accion VARCHAR(50) NOT NULL COMMENT 'Acción del folio',
+    folio_descripcion TEXT NOT NULL COMMENT 'Descripción del problema o hallazgo',
+    
+    -- Auditoría
+    fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP COMMENT 'Fecha de creación',
+    
+    -- Índices
+    INDEX idx_inspeccion (inspeccion_id),
+    INDEX idx_folio_area (folio_area),
+    INDEX idx_folio_numero (folio_numero),
+    INDEX idx_folio_accion (folio_accion),
+    
+    -- Llave foránea
+    CONSTRAINT fk_folios_inspeccion 
+        FOREIGN KEY (inspeccion_id) 
+        REFERENCES ac_sistema.inspecciones(id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+        
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci 
+COMMENT='Folios de no conformidad asociados a inspecciones';
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<?php
+/**
+ * ================================================================
+ * MÓDULO: REGISTRO DE INSPECCIONES
+ * ================================================================
+ * Descripción: Formulario para registrar inspecciones de calidad
+ * Acceso: Solo administradores
+ * ================================================================
+ */
+
+// -------------------- VALIDACIÓN DE SESIÓN --------------------
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+if (!isset($_SESSION['id']) || $_SESSION['rol'] !== 'administrador') {
+    header('Location: ../../login.php');
+    exit;
+}
+?>
+
+<!-- ==================== ESTILOS ==================== -->
+<link rel="stylesheet" href="modules/registrar_inspecciones/registrar_inspecciones.css">
+
+<!-- ==================== CONTENEDOR PRINCIPAL ==================== -->
+<div class="container">
+    <h2 class="mb-2">Registro de Inspecciones</h2>
+
+    <!-- ==================== TARJETA DE FORMULARIO ==================== -->
+    <div class="card mb-4">
+        <div class="card-header">📋 Registrar Inspección</div>
+        <div class="card-body">
+            
+            <form id="formInspeccion" class="row g-3">
+                
+                <!-- 
+                ================================================================
+                SECCIÓN 0: CAMPOS OCULTOS (Hidden Fields)
+                ================================================================
+                Estos campos almacenan datos que se envían al servidor pero no
+                son visibles ni editables por el usuario
+                ================================================================
+                -->
+                <input type="hidden" name="inspeccion_id" id="inspeccion_id">
+                <input type="hidden" name="inspector" value="<?= $_SESSION['usuario'] ?>">
+                <input type="hidden" name="aplico_muestra" id="aplico_muestra" value="no">
+                <input type="hidden" name="aplico_prueba" id="aplico_prueba" value="no">
+                <input type="hidden" name="tipo_fabricacion" id="tipo_fabricacion">
+                <input type="hidden" name="categoria_fabricacion" id="categoria_fabricacion">
+                <input type="hidden" name="aplico_especial" id="aplico_especial" value="no">
+                <input type="hidden" name="aplico_soldadura" id="aplico_soldadura" value="no">
+
+                <!-- 
+                ================================================================
+                SECCIÓN 1: PROCESO PRINCIPAL Y SUBPROCESOS
+                ================================================================
+                -->
+                
+                <!-- Selector de Proceso Principal -->
+                <div class="col-md-3">
+                    <label for="proceso" class="form-label fw-bold">Selecciona el proceso principal</label>
+                    <select name="proceso" id="proceso" class="form-select" required>
+                        <option value="">Seleccione Proceso</option>
+                        <option value="Corte y Doblez">Corte y Doblez</option>
+                        <option value="Maquinado">Maquinado</option>
+                        <option value="Ensamble">Ensamble</option>
+                        <option value="Pintura">Pintura</option>
+                        <option value="Maquila">Maquila</option>
+                    </select>
+                </div>
+
+                <!-- Subprocesos dinámicos (se cargan según el proceso seleccionado) -->
+                <div class="col-md-3 d-none" id="contenedorSubprocesos"></div>
+
+                <!-- 
+                ================================================================
+                SECCIÓN 2: CONTROLES ESPECIALES POR PROCESO
+                ================================================================
+                Estos campos aparecen condicionalmente según el proceso seleccionado
+                ================================================================
+                -->
+                
+                <!-- 2.1: Control de Muestra (CNC) -->
+                <div class="col-md-3 d-none" id="contenedorMuestra">
+                    <label for="aplica_muestra_select" class="form-label fw-bold">¿Aplica muestra?</label>
+                    <select name="aplica_muestra_select" id="aplica_muestra_select" class="form-select">
+                        <option value="">Seleccione</option>
+                        <option value="si">Sí</option>
+                        <option value="no">No</option>
+                    </select>
+                </div>
+
+                <!-- 2.2: Control de Prueba (Pintura) -->
+                <div class="col-md-3 d-none" id="contenedorPruebaPintura">
+                    <label for="aplica_prueba_select" class="form-label fw-bold">¿Aplica prueba?</label>
+                    <select name="aplica_prueba_select" id="aplica_prueba_select" class="form-select">
+                        <option value="">Seleccione</option>
+                        <option value="si">Sí</option>
+                        <option value="no">No</option>
+                    </select>
+                </div>
+
+                <!-- 2.3: Tipos de Prueba (Pintura) -->
+                <div class="col-md-3 d-none" id="contenedorTiposPrueba">
+                    <label class="form-label fw-bold">Tipos de prueba:</label>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="tipos_prueba[]" value="Espesor" id="pruebaEspesor">
+                        <label class="form-check-label" for="pruebaEspesor">Espesor</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="tipos_prueba[]" value="Adherencia" id="pruebaAdherencia">
+                        <label class="form-check-label" for="pruebaAdherencia">Adherencia</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="tipos_prueba[]" value="Destructiva" id="pruebaDestructiva">
+                        <label class="form-check-label" for="pruebaDestructiva">Destructiva</label>
+                    </div>
+                </div>
+
+                <!-- 
+                ================================================================
+                SECCIÓN 3: FECHA Y HORARIOS
+                ================================================================
+                -->
+                <div class="col-md-3">
+                    <label for="fecha" class="form-label fw-bold">Selecciona la fecha</label>
+                    <input type="date" name="fecha" id="fecha" class="form-control" value="<?= date('Y-m-d') ?>" required>
+                </div>
+                
+                <div class="col-md-3">
+                    <label for="hora_inicio" class="form-label fw-bold">Hora de inicio</label>
+                    <input type="time" name="hora_inicio" id="hora_inicio" class="form-control" required>
+                </div>
+                
+                <div class="col-md-3">
+                    <label for="hora_fin" class="form-label fw-bold">Hora de término</label>
+                    <input type="time" name="hora_fin" id="hora_fin" class="form-control" required>
+                </div>
+
+                <!-- 
+                ================================================================
+                SECCIÓN 4: CÓDIGOS DE IDENTIFICACIÓN
+                ================================================================
+                -->
+                <div class="col-md-3">
+                    <label for="gic" class="form-label fw-bold">Ingresa el GIC</label>
+                    <input type="text" name="gic" id="gic" class="form-control" placeholder="GIC" 
+                        maxlength="4" pattern="\d{1,4}" required
+                        oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0,4)">
+                </div>
+                
+                <div class="col-md-3">
+                    <label for="ib" class="form-label fw-bold">Ingresa el IB</label>
+                    <input type="text" name="ib" id="ib" class="form-control" placeholder="IB" 
+                        maxlength="4" pattern="\d{1,4}" required
+                        oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0,4)">
+                </div>
+
+                <!-- 
+                ================================================================
+                SECCIÓN 5: VALIDACIÓN DE PLANTILLA
+                ================================================================
+                -->
+                <div class="col-md-3 d-none" id="contenedorPlantilla">
+                    <label class="form-label fw-bold">¿Se validó plantilla?</label>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="validando_plantilla" id="plantillaSi" value="Si">
+                        <label class="form-check-label" for="plantillaSi">Sí</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="validando_plantilla" id="plantillaNo" value="No">
+                        <label class="form-check-label" for="plantillaNo">No</label>
+                    </div>
+                </div>
+
+                <!-- 
+                ================================================================
+                SECCIÓN 6: SUBCATEGORÍA DE INSPECCIÓN
+                ================================================================
+                -->
+                <div class="col-md-3">
+                    <label for="subcategoria" class="form-label fw-bold">Selecciona lo que inspeccionaste</label>
+                    <select name="subcategoria" id="subcategoria" class="form-select" required>
+                        <option value="">Se inspeccionó</option>
+                    </select>
+                </div>
+
+                <!-- 6.1: Tipo de Inspección (Piezas o Ensamble) -->
+                <div class="col-md-3">
+                    <label for="tipo_inspeccion" class="form-label fw-bold">¿Revisé piezas o ensamble?</label>
+                    <select name="tipo_inspeccion" id="tipo_inspeccion" class="form-select" required>
+                        <option value="">Seleccione</option>
+                        <option value="Piezas">Piezas</option>
+                        <option value="Ensamble">Ensamble</option>
+                    </select>
+                </div>
+
+                <!-- 
+                ================================================================
+                SECCIÓN 7: PRUEBAS ESPECIALES
+                ================================================================
+                -->
+                
+                <!-- 7.1: Selector de Prueba Especial -->
+                <div class="col-md-3 d-none" id="contenedorEspecial">
+                    <label for="aplica_especial_select" class="form-label fw-bold">¿Aplica prueba especial?</label>
+                    <select name="aplica_especial_select" id="aplica_especial_select" class="form-select">
+                        <option value="">Seleccione</option>
+                        <option value="si">Sí</option>
+                        <option value="no">No</option>
+                    </select>
+                </div>
+
+                <!-- 7.2: Tipos de Prueba Especial -->
+                <div class="col-12 d-none" id="contenedorTiposEspecial">
+                    <div class="card">
+                        <div class="card-header">
+                            <strong>🔬 Tipos de prueba especial</strong>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <!-- Columna 1 -->
+                                <div class="col-md-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="tipos_especial[]" value="Dureza" id="especialDureza">
+                                        <label class="form-check-label" for="especialDureza">Dureza</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="tipos_especial[]" value="Funcionamiento" id="especialFuncionamiento">
+                                        <label class="form-check-label" for="especialFuncionamiento">Funcionamiento</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="tipos_especial[]" value="Líquidos penetrantes" id="especialLiquidos">
+                                        <label class="form-check-label" for="especialLiquidos">Líquidos penetrantes</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="tipos_especial[]" value="Partículas magnéticas" id="especialParticulas">
+                                        <label class="form-check-label" for="especialParticulas">Partículas magnéticas</label>
+                                    </div>
+                                </div>
+                                
+                                <!-- Columna 2 -->
+                                <div class="col-md-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="tipos_especial[]" value="Ultrasonido" id="especialUltrasonido">
+                                        <label class="form-check-label" for="especialUltrasonido">Ultrasonido</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="tipos_especial[]" value="Excentricidad" id="especialExcentricidad">
+                                        <label class="form-check-label" for="especialExcentricidad">Excentricidad</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="tipos_especial[]" value="Relevado de esfuerzos" id="especialRelevado">
+                                        <label class="form-check-label" for="especialRelevado">Relevado de esfuerzos</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="tipos_especial[]" value="Torque" id="especialTorque">
+                                        <label class="form-check-label" for="especialTorque">Torque</label>
+                                    </div>
+                                </div>
+                                
+                                <!-- Columna 3 -->
+                                <div class="col-md-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="tipos_especial[]" value="Presión" id="especialPresion">
+                                        <label class="form-check-label" for="especialPresion">Presión</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="tipos_especial[]" value="CMM" id="especialCMM">
+                                        <label class="form-check-label" for="especialCMM">CMM</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="tipos_especial[]" value="Go/ No-Go" id="especialGoNoGo">
+                                        <label class="form-check-label" for="especialGoNoGo">Go/ No-Go</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="tipos_especial[]" value="Checking Fixture" id="especialFixture">
+                                        <label class="form-check-label" for="especialFixture">Checking Fixture</label>
+                                    </div>
+                                </div>
+                                
+                                <!-- Columna 4 -->
+                                <div class="col-md-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="tipos_especial[]" value="Muestra cliente" id="especialCliente">
+                                        <label class="form-check-label" for="especialCliente">Muestra cliente</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="tipos_especial[]" value="Otro" id="especialOtro">
+                                        <label class="form-check-label" for="especialOtro">Otro</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 
+                ================================================================
+                SECCIÓN 7.1: CONTROLES DE SOLDADURA
+                ================================================================
+                -->
+                
+                <!-- 7.1.1: Selector de Soldadura -->
+                <div class="col-md-3 d-none" id="contenedorSoldadura">
+                    <label for="aplica_soldadura_select" class="form-label fw-bold">¿Aplica soldadura?</label>
+                    <select name="aplica_soldadura_select" id="aplica_soldadura_select" class="form-select">
+                        <option value="">Seleccione</option>
+                        <option value="si">Sí</option>
+                        <option value="no">No</option>
+                    </select>
+                </div>
+
+                <!-- 7.1.2: Selector de Soldador -->
+                <div class="col-md-3 d-none" id="contenedorNumeroSoldador">
+                    <label for="numero_soldador" class="form-label fw-bold">Soldador</label>
+                    <select name="numero_soldador" id="numero_soldador" class="form-select">
+                        <option value="">Seleccione soldador</option>
+                    </select>
+                </div>
+
+                <!-- 7.1.3: Cumplimiento de Soldadura -->
+                <div class="col-md-3 d-none" id="contenedorSoldaduraCumple">
+                    <label for="soldadura_cumple_select" class="form-label fw-bold">¿La soldadura cumple?</label>
+                    <select name="soldadura_cumple_select" id="soldadura_cumple_select" class="form-select">
+                        <option value="">Seleccione</option>
+                        <option value="si">Sí cumple</option>
+                        <option value="no">No cumple</option>
+                    </select>
+                </div>
+
+                <!-- 7.1.4: Discontinuidades de Soldadura -->
+                <div class="col-12 d-none" id="contenedorDiscontinuidades">
+                    <div class="card">
+                        <div class="card-header">
+                            <strong>⚠️ Discontinuidades encontradas</strong>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <!-- Columna 1 -->
+                                <div class="col-md-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="discontinuidades[]" value="SIE" id="discSIE">
+                                        <label class="form-check-label" for="discSIE">SIE - Sin inclusiones de escoria</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="discontinuidades[]" value="SO" id="discSO">
+                                        <label class="form-check-label" for="discSO">SO - Sin socavado</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="discontinuidades[]" value="FC" id="discFC">
+                                        <label class="form-check-label" for="discFC">FC - Fusión completa</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="discontinuidades[]" value="TR" id="discTR">
+                                        <label class="form-check-label" for="discTR">TR - Sin traslape</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="discontinuidades[]" value="GA" id="discGA">
+                                        <label class="form-check-label" for="discGA">GA - Sin golpes de arco</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="discontinuidades[]" value="RE" id="discRE">
+                                        <label class="form-check-label" for="discRE">RE - Buen remate</label>
+                                    </div>
+                                </div>
+                                
+                                <!-- Columna 2 -->
+                                <div class="col-md-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="discontinuidades[]" value="PF/MR" id="discPFMR">
+                                        <label class="form-check-label" for="discPFMR">PF/MR - Sin puntos fríos</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="discontinuidades[]" value="PO" id="discPO">
+                                        <label class="form-check-label" for="discPO">PO - Sin porosidad</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="discontinuidades[]" value="GR" id="discGR">
+                                        <label class="form-check-label" for="discGR">GR - Sin grietas</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="discontinuidades[]" value="ES" id="discES">
+                                        <label class="form-check-label" for="discES">ES - Estandarización</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="discontinuidades[]" value="LI" id="discLI">
+                                        <label class="form-check-label" for="discLI">LI - Limpieza</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="discontinuidades[]" value="EM" id="discEM">
+                                        <label class="form-check-label" for="discEM">EM - Estado del material</label>
+                                    </div>
+                                </div>
+                                
+                                <!-- Columna 3 -->
+                                <div class="col-md-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="discontinuidades[]" value="GT" id="discGT">
+                                        <label class="form-check-label" for="discGT">GT - Garganta</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="discontinuidades[]" value="PI" id="discPI">
+                                        <label class="form-check-label" for="discPI">PI - Pierna</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="discontinuidades[]" value="SI" id="discSI">
+                                        <label class="form-check-label" for="discSI">SI - Simbología</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="discontinuidades[]" value="MA" id="discMA">
+                                        <label class="form-check-label" for="discMA">MA - Material de aporte</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="discontinuidades[]" value="PU" id="discPU">
+                                        <label class="form-check-label" for="discPU">PU - Sin pulir cuando no aplique</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 
+                ================================================================
+                SECCIÓN 8: CANTIDADES DE INSPECCIÓN
+                ================================================================
+                Registro de resultados cuantitativos de la inspección
+                ================================================================
+                -->
+                <div class="col-md-2">
+                    <label for="cantidad" class="form-label fw-bold">Cantidad revisadas</label>
+                    <input type="number" name="cantidad" id="cantidad" class="form-control" placeholder="Cantidad" required>
+                </div>
+                
+                <div class="col-md-2">
+                    <label for="cantidad_liberado" class="form-label fw-bold">Cantidad liberadas</label>
+                    <input type="number" name="cantidad_liberado" id="cantidad_liberado" class="form-control" placeholder="Liberado">
+                </div>
+                
+                <div class="col-md-2">
+                    <label for="cantidad_pnc" class="form-label fw-bold">Cantidad en PNC</label>
+                    <input type="number" name="cantidad_pnc" id="cantidad_pnc" class="form-control" placeholder="PNC">
+                </div>
+                
+                <div class="col-md-2">
+                    <label for="cantidad_retrabajo" class="form-label fw-bold">Cantidad de retrabajo</label>
+                    <input type="number" name="cantidad_retrabajo" id="cantidad_retrabajo" class="form-control" placeholder="Retrabajo">
+                </div>
+                
+                <div class="col-md-2">
+                    <label for="cantidad_reproceso" class="form-label fw-bold">Cantidad de reproceso</label>
+                    <input type="number" name="cantidad_reproceso" id="cantidad_reproceso" class="form-control" placeholder="Reproceso">
+                </div>
+                
+                <div class="col-md-2">
+                    <label for="cantidad_concesion" class="form-label fw-bold">Cantidad LBC</label>
+                    <input type="number" name="cantidad_concesion" id="cantidad_concesion" class="form-control" placeholder="LBC">
+                </div>
+
+                <!-- 
+                ================================================================
+                SECCIÓN 9: GESTIÓN DE FOLIOS
+                ================================================================
+                -->
+                
+                <!-- 9.1: Selector de Aplicación de Folio -->
+                <div class="col-md-3 d-none" id="contenedorAplicaFolio">
+                    <label for="aplica_folio_select" class="form-label fw-bold">¿Aplica folio?</label>
+                    <select name="aplica_folio_select" id="aplica_folio_select" class="form-select">
+                        <option value="">Seleccione</option>
+                        <option value="si">Sí</option>
+                        <option value="no">No</option>
+                    </select>
+                </div>
+                
+                <!-- 9.2: Contenedor de Folios Dinámicos -->
+                <div class="col-12 d-none" id="contenedorFolios">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span><strong>📋 Folios</strong></span>
+                            <button type="button" class="btn btn-sm btn-primary" id="btnAgregarFolio">+ Agregar Folio</button>
+                        </div>
+                        <div class="card-body" id="listaFolios">
+                            <!-- Los folios se agregan dinámicamente aquí -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 
+                ================================================================
+                SECCIÓN 9.1: DATOS DE MAQUILA
+                ================================================================
+                -->
+                <div class="col-md-6 d-none" id="contenedorMaquila">
+                    <label for="proveedor" class="form-label fw-bold">Nombre del proveedor</label>
+                    <input type="text" name="proveedor" id="proveedor" class="form-control" placeholder="Ingrese el nombre del proveedor">
+                </div>
+                
+                <div class="col-md-3 d-none" id="contenedorOrdenCompra">
+                    <label for="orden_compra" class="form-label fw-bold">Orden de compra</label>
+                    <input type="number" name="orden_compra" id="orden_compra" class="form-control" placeholder="00000"
+                        min="1" max="99999" step="1"
+                        oninput="this.value = this.value.replace(/[^0-9]/g,'').slice(0,5)">
+
+                </div>
+
+                <!-- 
+                ================================================================
+                SECCIÓN 10: ÁREA DE ENSAMBLE
+                ================================================================
+                -->
+                <div class="col-md-3 d-none" id="contenedorEnsamble">
+                    <label for="ensamble" class="form-label fw-bold">Selecciona Ensamble</label>
+                    <select id="ensamble" name="ensamble" class="form-select">
+                        <option value="">-- Selecciona --</option>
+                        <option value="E1">Ensamble 1</option>
+                        <option value="E2">Ensamble 2</option>
+                        <option value="E3">Ensamble 3</option>
+                        <option value="E4">Ensamble 4</option>
+                    </select>
+                </div>
+
+                <!-- 
+                ================================================================
+                SECCIÓN 11: BOTONES DE ACCIÓN
+                ================================================================
+                -->
+                <div class="col-12">
+                    <hr class="my-4">
+                </div>
+                
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary w-100">💾 Guardar</button>
+                </div>
+                
+                <div class="col-md-3">
+                    <button type="button" class="btn btn-secondary w-100" id="btnLimpiar">🧹 Limpiar</button>
+                </div>
+                
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== SCRIPTS ==================== -->
+<script src="modules/registrar_inspecciones/registrar_inspecciones.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/**
+ * ================================================================
+ * MÓDULO: REGISTRO DE INSPECCIONES - JAVASCRIPT
+ * ================================================================
+ * Descripción: Maneja la lógica del formulario de inspecciones
+ * Funcionalidades: Validación, procesos dinámicos, folios, soldadura
+ * ================================================================
+ */
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    // ================================================================
+    // SECCIÓN 1: CONFIGURACIÓN Y CONSTANTES
+    // ================================================================
+    
+    /**
+     * MAPA DE SUBCATEGORÍAS
+     * Define las subcategorías disponibles con su tipo y categoría de fabricación
+     */
+    const subcategoriasMap = {
+        // Estructura y habilitado (Tipo 1)
+        "Barandales": { tipo: 1, categoria: "Estructura y habilitado" },
+        "Vigas": { tipo: 1, categoria: "Estructura y habilitado" },
+        "Guardas": { tipo: 1, categoria: "Estructura y habilitado" },
+        "Tapa": { tipo: 1, categoria: "Estructura y habilitado" },
+        "Escaleras": { tipo: 1, categoria: "Estructura y habilitado" },
+        "Paso de gato": { tipo: 1, categoria: "Estructura y habilitado" },
+        "Plataformas": { tipo: 1, categoria: "Estructura y habilitado" },
+        "Charolas": { tipo: 1, categoria: "Estructura y habilitado" },
+        "Columnas": { tipo: 1, categoria: "Estructura y habilitado" },
+        "Clips": { tipo: 1, categoria: "Estructura y habilitado" },
+        "Yugos": { tipo: 1, categoria: "Estructura y habilitado" },
+        "Ángulos": { tipo: 1, categoria: "Estructura y habilitado" },
+        "Tee's": { tipo: 1, categoria: "Estructura y habilitado" },
+        "Canales": { tipo: 1, categoria: "Estructura y habilitado" },
+        "Puertas abatibles": { tipo: 1, categoria: "Estructura y habilitado" },
+
+        // Transportadores 1 (Tipo 2)
+        "Track": { tipo: 2, categoria: "Transportadores 1" },
+        "Actuadores": { tipo: 2, categoria: "Transportadores 1" },
+        "Paros": { tipo: 2, categoria: "Transportadores 1" },
+        "Antibacks": { tipo: 2, categoria: "Transportadores 1" },
+
+        // Transportadores 2 (Tipo 3)
+        "Curvas verticales y horizontales": { tipo: 3, categoria: "Transportadores 2" },
+        "Volantes": { tipo: 3, categoria: "Transportadores 2" },
+        "Tensor": { tipo: 3, categoria: "Transportadores 2" },
+        "Tracks con cambio de drop (quick drop)": { tipo: 3, categoria: "Transportadores 2" },
+        "Juntas de Expansión": { tipo: 3, categoria: "Transportadores 2" },
+        "Cruces": { tipo: 3, categoria: "Transportadores 2" },
+        "Cambiavías": { tipo: 3, categoria: "Transportadores 2" },
+        "Tapa flat top": { tipo: 3, categoria: "Transportadores 2" },
+        "Cadena": { tipo: 3, categoria: "Transportadores 2" },
+        "Motrices": { tipo: 3, categoria: "Transportadores 2" },
+        "Transferencias": { tipo: 3, categoria: "Transportadores 2" },
+        "Transportador de rodillos (tramo recto, curvas, motrices, etc)": { tipo: 3, categoria: "Transportadores 2" },
+        "Posicionador": { tipo: 3, categoria: "Transportadores 2" },
+        "Gravity roll": { tipo: 3, categoria: "Transportadores 2" },
+
+        // Proyectos especiales (Tipo 4)
+        "Carrier pintura": { tipo: 4, categoria: "Proyectos especiales" },
+        "Carrier cajas": { tipo: 4, categoria: "Proyectos especiales" },
+        "Carrier chasis": { tipo: 4, categoria: "Proyectos especiales" },
+        "Carrier cabina": { tipo: 4, categoria: "Proyectos especiales" },
+        "Carrier de gancho": { tipo: 4, categoria: "Proyectos especiales" },
+        "Carrier body side": { tipo: 4, categoria: "Proyectos especiales" },
+        "Carrier de motor": { tipo: 4, categoria: "Proyectos especiales" },
+        "Carrier de combo": { tipo: 4, categoria: "Proyectos especiales" },
+        "Skid": { tipo: 4, categoria: "Proyectos especiales" },
+        "Turn table": { tipo: 4, categoria: "Proyectos especiales" },
+        "Silla ergonomica": { tipo: 4, categoria: "Proyectos especiales" },
+        "Gancho de motores": { tipo: 4, categoria: "Proyectos especiales" },
+        "Skillet": { tipo: 4, categoria: "Proyectos especiales" },
+        "Elevador": { tipo: 4, categoria: "Proyectos especiales" },
+        "VDL": { tipo: 4, categoria: "Proyectos especiales" },
+        "Shuttle": { tipo: 4, categoria: "Proyectos especiales" },
+        "Dosificador": { tipo: 4, categoria: "Proyectos especiales" },
+        "Transportadores y Racks Gyptech": { tipo: 4, categoria: "Proyectos especiales" },
+        "Dollys": { tipo: 4, categoria: "Proyectos especiales" },
+        "Racks": { tipo: 4, categoria: "Proyectos especiales" },
+        "Manipuladores": { tipo: 4, categoria: "Proyectos especiales" },
+        "Piezas y/o Ensambles Maquinados": { tipo: 4, categoria: "Proyectos especiales" },
+        "Otros dispositivos o elementos de transpotador": { tipo: 4, categoria: "Proyectos especiales" }
+    };
+
+    /**
+     * ESTRUCTURA JERÁRQUICA DE PROCESOS
+     * Define la estructura de procesos y subprocesos disponibles
+     */
+    const procesos = {
+        "Corte y Doblez": { 
+            "Corte": [], 
+            "Doblez": [], 
+            "Trazo": [], 
+            "Rolado": [] 
+        },
+        "Maquinado": { 
+            "Convencional": [], 
+            "CNC": [], 
+            "Tratamiento": [],
+            "Ensamble": [] 
+        },
+        "Ensamble": { 
+            "Sub-ensamble": [], 
+            "Ensamble": [] 
+        },
+        "Pintura": { 
+            "Pintura": [] 
+        },
+        "Maquila": {
+            "Corte y Doblez": { 
+                "Corte": [], 
+                "Doblez": [], 
+                "Trazo": [], 
+                "Rolado": [] 
+            },
+            "Maquinado": { 
+                "Maquinado": [], 
+                "Tratamiento": [],
+                "Ensamble": [],
+                "Tratamiento termico": [],
+                "Galvanizado": [],
+                "Pavonado": [],
+                "Piezas de uretanos": [],
+                "Vulcanizados": [],
+                "Resortes": [] 
+            },
+            "Ensamble": { 
+                "Ensamble": [] 
+            },
+            "Pintura": { 
+                "Pintura": [] 
+            }
+        }
+    };
+
+    
+    // ================================================================
+    // SECCIÓN 2: VARIABLES GLOBALES Y ELEMENTOS DEL DOM
+    // ================================================================
+    
+    let contadorFolios = 0;
+    let soldadoresActivos = [];
+    
+    // --- 2.1: Elementos principales del formulario ---
+    const form = document.getElementById("formInspeccion");
+    const proceso = document.getElementById("proceso");
+    const contenedorSubprocesos = document.getElementById("contenedorSubprocesos");
+    const subcategoriaSelect = document.getElementById("subcategoria");
+    const tipoFabricacionInput = document.getElementById("tipo_fabricacion");
+    const categoriaFabricacionInput = document.getElementById("categoria_fabricacion");
+
+    // --- 2.2: Elementos de fecha y hora ---
+    const fechaInput = document.getElementById("fecha");
+    const horaInicio = document.getElementById("hora_inicio");
+    const horaFin = document.getElementById("hora_fin");
+
+    // --- 2.3: Elementos para CNC - Muestra ---
+    const contenedorMuestra = document.getElementById("contenedorMuestra");
+    const aplicaMuestraSelect = document.getElementById("aplica_muestra_select");
+    const aplicoMuestra = document.getElementById("aplico_muestra");
+
+    // --- 2.4: Elementos para Pintura - Prueba ---
+    const contenedorPruebaPintura = document.getElementById("contenedorPruebaPintura");
+    const aplicaPruebaSelect = document.getElementById("aplica_prueba_select");
+    const aplicoPrueba = document.getElementById("aplico_prueba");
+    const contenedorTiposPrueba = document.getElementById("contenedorTiposPrueba");
+
+    // --- 2.5: Elementos para validación de plantilla ---
+    const contenedorPlantilla = document.getElementById("contenedorPlantilla");
+
+    // --- 2.6: Elementos para pruebas especiales ---
+    const contenedorEspecial = document.getElementById("contenedorEspecial");
+    const aplicaEspecialSelect = document.getElementById("aplica_especial_select");
+    const aplicoEspecial = document.getElementById("aplico_especial");
+    const contenedorTiposEspecial = document.getElementById("contenedorTiposEspecial");
+
+    // --- 2.7: Elementos de cantidades ---
+    const cantidad = document.getElementById("cantidad");
+    const cantidadLiberado = document.getElementById("cantidad_liberado");
+    const cantidadPNC = document.getElementById("cantidad_pnc");
+    const cantidadRetrabajo = document.getElementById("cantidad_retrabajo");
+    const cantidadReproceso = document.getElementById("cantidad_reproceso");
+    const cantidadConcesion = document.getElementById("cantidad_concesion");
+
+    // --- 2.8: Elementos de folios ---
+    const contenedorAplicaFolio = document.getElementById("contenedorAplicaFolio");
+    const aplicaFolioSelect = document.getElementById("aplica_folio_select");
+    const contenedorFolios = document.getElementById("contenedorFolios");
+    const listaFolios = document.getElementById("listaFolios");
+    const btnAgregarFolio = document.getElementById("btnAgregarFolio");
+
+    // --- 2.9: Elementos de maquila ---
+    const contenedorMaquila = document.getElementById("contenedorMaquila");
+    const contenedorOrdenCompra = document.getElementById("contenedorOrdenCompra");
+    const proveedor = document.getElementById("proveedor");
+    const ordenCompra = document.getElementById("orden_compra");
+
+    // --- 2.10: Elementos de ensamble ---
+    const contenedorEnsamble = document.getElementById("contenedorEnsamble");
+    const ensamble = document.getElementById("ensamble");
+
+    // --- 2.11: Elementos para soldadura ---
+    const contenedorSoldadura = document.getElementById("contenedorSoldadura");
+    const contenedorNumeroSoldador = document.getElementById("contenedorNumeroSoldador");
+    const contenedorSoldaduraCumple = document.getElementById("contenedorSoldaduraCumple");
+    const contenedorDiscontinuidades = document.getElementById("contenedorDiscontinuidades");
+    const aplicaSoldaduraSelect = document.getElementById("aplica_soldadura_select");
+    const soldaduraCumpleSelect = document.getElementById("soldadura_cumple_select");
+    const numeroSoldador = document.getElementById("numero_soldador");
+    const aplicoSoldadura = document.getElementById("aplico_soldadura");
+
+    // --- 2.12: Nuevo elemento para tipo de inspección ---
+    const tipoInspeccionSelect = document.getElementById("tipo_inspeccion");
+
+    // --- 2.13: Botones de acción ---
+    const btnLimpiar = document.getElementById("btnLimpiar");
+
+    
+    // ================================================================
+    // SECCIÓN 3: FUNCIONES AUXILIARES
+    // ================================================================
+
+    /**
+     * Obtiene todos los checkboxes de tipos de prueba de pintura
+     */
+    const tiposPruebaChecks = () => document.querySelectorAll('input[name="tipos_prueba[]"]');
+
+    /**
+     * Obtiene todos los checkboxes de tipos de prueba especial
+     */
+    const tiposEspecialChecks = () => document.querySelectorAll('input[name="tipos_especial[]"]');
+
+    /**
+     * Formatea una fecha al formato YYYY-MM-DD
+     */
+    function formatoFecha(fecha) {
+        const year = fecha.getFullYear();
+        const month = String(fecha.getMonth() + 1).padStart(2, '0');
+        const day = String(fecha.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }
+
+    
+    // ================================================================
+    // SECCIÓN 4: FUNCIONES DE SOLDADORES
+    // ================================================================
+
+    /**
+     * Carga soldadores activos desde el controlador
+     */
+    async function cargarSoldadoresActivos() {
+        try {
+            const formData = new FormData();
+            formData.append('accion', 'obtener_soldadores');
+
+            const response = await fetch('modules/registrar_inspecciones/InspeccionController.php', {
+                method: 'POST',
+                body: formData
+            });
+            
+            const data = await response.json();
+            
+            if (data.exito) {
+                soldadoresActivos = data.datos;
+                actualizarSelectSoldadores();
+            } else {
+                console.error('Error al cargar soldadores:', data.mensaje);
+            }
+            
+        } catch (error) {
+            console.error('Error en la petición:', error);
+        }
+    }
+
+    /**
+     * Actualiza el select de soldadores basado en el ensamble seleccionado
+     */
+    function actualizarSelectSoldadores() {
+        const ensambleSeleccionado = ensamble.value;
+        const select = document.getElementById('numero_soldador');
+        
+        select.innerHTML = '<option value="">Seleccione soldador</option>';
+        
+        let soldadoresFiltrados = soldadoresActivos;
+        if (ensambleSeleccionado) {
+            soldadoresFiltrados = soldadoresActivos.filter(s => s.ensamble === ensambleSeleccionado);
+        }
+        
+        const porEnsamble = {};
+        soldadoresFiltrados.forEach(soldador => {
+            if (!porEnsamble[soldador.ensamble]) {
+                porEnsamble[soldador.ensamble] = [];
+            }
+            porEnsamble[soldador.ensamble].push(soldador);
+        });
+        
+        Object.keys(porEnsamble).sort().forEach(ensambleKey => {
+            const optgroup = document.createElement('optgroup');
+            optgroup.label = `Ensamble ${ensambleKey}`;
+            
+            porEnsamble[ensambleKey].forEach(soldador => {
+                const option = document.createElement('option');
+                option.value = soldador.numero_soldador;
+                option.textContent = `${soldador.numero_soldador} - ${soldador.nombre_completo} (${soldador.empresa})`;
+                option.setAttribute('data-ensamble', soldador.ensamble);
+                option.setAttribute('data-nombre', soldador.nombre_completo);
+                optgroup.appendChild(option);
+            });
+            
+            select.appendChild(optgroup);
+        });
+        
+        if (soldadoresFiltrados.length === 0) {
+            const option = document.createElement('option');
+            option.value = '';
+            option.textContent = ensambleSeleccionado 
+                ? `No hay soldadores activos en ${ensambleSeleccionado}` 
+                : 'No hay soldadores activos';
+            option.disabled = true;
+            select.appendChild(option);
+        }
+    }
+
+    
+    // ================================================================
+    // SECCIÓN 5: FUNCIONES DE RESETEO
+    // ================================================================
+
+    /**
+     * Resetea los controles de CNC (muestra)
+     */
+    function resetCNC() {
+        contenedorMuestra.classList.add("d-none");
+        aplicoMuestra.value = "no";
+        aplicaMuestraSelect.value = "";
+        aplicaMuestraSelect.removeAttribute("required");
+    }
+
+    /**
+     * Resetea los controles de Pintura (prueba)
+     */
+    function resetPintura() {
+        contenedorPruebaPintura.classList.add("d-none");
+        aplicoPrueba.value = "no";
+        aplicaPruebaSelect.value = "";
+        aplicaPruebaSelect.removeAttribute("required");
+        contenedorTiposPrueba.classList.add("d-none");
+        tiposPruebaChecks().forEach(ch => ch.checked = false);
+    }
+
+    /**
+     * Resetea los controles de pruebas especiales
+     */
+    function resetEspecial() {
+
+        aplicoEspecial.value = "no";
+        aplicaEspecialSelect.value = "";
+        aplicaEspecialSelect.removeAttribute("required");
+        contenedorTiposEspecial.classList.add("d-none");
+        tiposEspecialChecks().forEach(ch => ch.checked = false);
+    }
+
+    /**
+     * Resetea los controles de soldadura
+     */
+    function resetSoldadura() {
+        contenedorSoldadura.classList.add("d-none");
+        contenedorNumeroSoldador.classList.add("d-none");
+        contenedorSoldaduraCumple.classList.add("d-none");
+        contenedorDiscontinuidades.classList.add("d-none");
+        
+        aplicoSoldadura.value = "no";
+        aplicaSoldaduraSelect.value = "";
+        aplicaSoldaduraSelect.removeAttribute("required");
+        soldaduraCumpleSelect.value = "";
+        soldaduraCumpleSelect.removeAttribute("required");
+        
+        const selectSoldador = document.getElementById('numero_soldador');
+        selectSoldador.value = "";
+        selectSoldador.removeAttribute("required");
+        
+        document.querySelectorAll('input[name="discontinuidades[]"]').forEach(ch => ch.checked = false);
+    }
+
+    
+    // ================================================================
+    // SECCIÓN 6: FUNCIONES DE SUBPROCESOS DINÁMICOS
+    // ================================================================
+
+    /**
+     * Crea un select dinámico para subprocesos
+     * @param {Object} opciones - Objeto con las opciones del select
+     * @param {number} nivel - Nivel de profundidad del subproceso
+     */
+    function crearSelect(opciones, nivel = 1) {
+        const contenedor = document.createElement("div");
+        contenedor.className = "d-flex flex-column";
+        
+        const label = document.createElement("label");
+        label.className = "form-label fw-bold";
+        label.textContent = nivel === 1 ? "Selecciona el subproceso" : `Subproceso ${nivel}`;
+        label.htmlFor = "subproceso_nivel_" + nivel;
+        
+        const select = document.createElement("select");
+        select.classList.add("form-select", "mb-2");
+        select.name = "subproceso_nivel_" + nivel;
+        select.id = "subproceso_nivel_" + nivel;
+        select.setAttribute("required", "required");
+
+        select.innerHTML = '<option value="">Seleccione opción</option>';
+        Object.keys(opciones).forEach(k => {
+            const opt = document.createElement("option");
+            opt.value = k;
+            opt.textContent = k;
+            select.appendChild(opt);
+        });
+
+        select.addEventListener("change", () => {
+            // Eliminar subprocesos posteriores
+            while (contenedor.nextSibling) {
+                contenedor.parentNode.removeChild(contenedor.nextSibling);
+            }
+
+            const seleccion = select.value;
+
+            // Resetear controles especiales
+            resetCNC();
+            resetPintura();
+            resetSoldadura();
+
+            // Crear siguiente nivel si existe
+            if (seleccion && typeof opciones[seleccion] === "object" && Object.keys(opciones[seleccion]).length > 0) {
+                contenedor.parentNode.appendChild(crearSelect(opciones[seleccion], nivel + 1));
+            }
+
+            // Mostrar control de muestra para CNC
+            if (seleccion === "CNC" && Object.keys(opciones[seleccion]).length === 0) {
+                contenedorMuestra.classList.remove("d-none");
+                aplicaMuestraSelect.setAttribute("required", "required");
+            }
+
+            // Mostrar control de prueba para Pintura
+            if (seleccion === "Pintura" && Object.keys(opciones[seleccion]).length === 0) {
+                contenedorPruebaPintura.classList.remove("d-none");
+                aplicaPruebaSelect.setAttribute("required", "required");
+            }
+
+            // Mostrar validación de plantilla para Sub-ensamble
+            if (proceso.value === "Ensamble" && seleccion === "Sub-ensamble") {
+                contenedorPlantilla.classList.remove("d-none");
+                document.querySelectorAll('input[name="validando_plantilla"]').forEach(r => r.setAttribute("required", "required"));
+            } else {
+                contenedorPlantilla.classList.add("d-none");
+                document.querySelectorAll('input[name="validando_plantilla"]').forEach(r => {
+                    r.checked = false;
+                    r.removeAttribute("required");
+                });
+            }
+
+            // Mostrar soldadura para Ensamble
+            if (proceso.value === "Ensamble" && seleccion === "Ensamble") {
+                contenedorSoldadura.classList.remove("d-none");
+                aplicaSoldaduraSelect.setAttribute("required", "required");
+            } else {
+                resetSoldadura();
+            }
+        });
+
+        contenedor.appendChild(label);
+        contenedor.appendChild(select);
+        
+        return contenedor;
+    }
+
+    
+    // ================================================================
+    // SECCIÓN 7: FUNCIONES DE VALIDACIÓN Y ACTUALIZACIÓN
+    // ================================================================
+
+    /**
+     * Actualiza la visibilidad del botón de pruebas especiales
+     */
+    function actualizarBotonEspecial() {
+        let ocultar = false;
+
+        // Ocultar si el proceso principal es Pintura
+        if (proceso.value === "Pintura") {
+            ocultar = true;
+        }
+
+        // Ocultar si algún subproceso es Pintura
+        const selectsSub = contenedorSubprocesos.querySelectorAll("select");
+        selectsSub.forEach(sel => {
+            if (sel.value === "Pintura") {
+                ocultar = true;
+            }
+        });
+
+        if (ocultar) {
+            contenedorEspecial.classList.add("d-none");
+            resetEspecial();
+        } else if (proceso.value) {
+            contenedorEspecial.classList.remove("d-none");
+            aplicaEspecialSelect.setAttribute("required", "required");
+        }
+    }
+
+    /**
+     * Actualiza y valida las cantidades de inspección
+     */
+    function actualizarCantidades() {
+        const total = parseInt(cantidad.value) || 0;
+        let liberado = parseInt(cantidadLiberado.value) || 0;
+        let pnc = parseInt(cantidadPNC.value) || 0;
+        let retrabajo = parseInt(cantidadRetrabajo.value) || 0;
+        let reproceso = parseInt(cantidadReproceso.value) || 0;
+        let concesion = parseInt(cantidadConcesion.value) || 0;
+
+        // Validar que ninguna cantidad exceda el total
+        if (liberado > total) {
+            alert("⚠️ No se pueden liberar más piezas que las inspeccionadas.");
+            liberado = total;
+            cantidadLiberado.value = liberado;
+        }
+
+        if (pnc > total) {
+            alert("⚠️ La cantidad en PNC no puede superar las piezas inspeccionadas.");
+            pnc = total;
+            cantidadPNC.value = pnc;
+        }
+
+        if (retrabajo > total) {
+            alert("⚠️ La cantidad de retrabajo no puede superar las piezas inspeccionadas.");
+            retrabajo = total;
+            cantidadRetrabajo.value = retrabajo;
+        }
+
+        if (reproceso > total) {
+            alert("⚠️ La cantidad de reproceso no puede superar las piezas inspeccionadas.");
+            reproceso = total;
+            cantidadReproceso.value = reproceso;
+        }
+
+        if (concesion > total) {
+            alert("⚠️ La cantidad LBC no puede superar las piezas inspeccionadas.");
+            concesion = total;
+            cantidadConcesion.value = concesion;
+        }
+
+        // Evitar valores negativos
+        if (parseInt(cantidadLiberado.value) < 0) cantidadLiberado.value = 0;
+        if (parseInt(cantidadPNC.value) < 0) cantidadPNC.value = 0;
+        if (parseInt(cantidadRetrabajo.value) < 0) cantidadRetrabajo.value = 0;
+        if (parseInt(cantidadReproceso.value) < 0) cantidadReproceso.value = 0;
+        if (parseInt(cantidadConcesion.value) < 0) cantidadConcesion.value = 0;
+
+        actualizarVisibilidadFolios();
+    }
+
+    /**
+     * Actualiza la visibilidad de los controles de folios
+     */
+    function actualizarVisibilidadFolios() {
+        const pnc = parseInt(cantidadPNC.value) || 0;
+        const retrabajo = parseInt(cantidadRetrabajo.value) || 0;
+        const reproceso = parseInt(cantidadReproceso.value) || 0;
+        const concesion = parseInt(cantidadConcesion.value) || 0;
+
+        const hayProblemas = pnc > 0 || retrabajo > 0 || reproceso > 0 || concesion > 0;
+
+        if (hayProblemas) {
+            contenedorAplicaFolio.classList.remove("d-none");
+            aplicaFolioSelect.setAttribute("required", "required");
+            
+            // En Maquila, el folio es obligatorio
+            if (proceso.value === "Maquila") {
+                const opcionNo = aplicaFolioSelect.querySelector('option[value="no"]');
+                if (opcionNo) opcionNo.disabled = true;
+            } else {
+                const opcionNo = aplicaFolioSelect.querySelector('option[value="no"]');
+                if (opcionNo) opcionNo.disabled = false;
+            }
+        } else {
+            contenedorAplicaFolio.classList.add("d-none");
+            aplicaFolioSelect.value = "";
+            aplicaFolioSelect.removeAttribute("required");
+            limpiarFolios();
+        }
+    }
+
+    
+    // ================================================================
+    // SECCIÓN 8: FUNCIONES DE GESTIÓN DE FOLIOS
+    // ================================================================
+
+    /**
+     * Crea un nuevo campo de folio con área de descripción
+     */
+    function crearCampoFolio() {
+        contadorFolios++;
+        const folioId = `folio_${contadorFolios}`;
+        
+        const div = document.createElement("div");
+        div.className = "row mb-3 align-items-start border-bottom pb-3";
+        div.setAttribute("data-folio-id", contadorFolios);
+        
+        div.innerHTML = `
+            <div class="col-12 mb-2">
+                <label class="form-label fw-bold">📋 Folio #${contadorFolios}</label>
+            </div>
+            <div class="col-md-3">
+                <select name="folio_area[]" class="form-select form-select-sm" required>
+                    <option value="">Área</option>
+                    <option value="AC">AC</option>
+                    <option value="LOG">LOG</option>
+                    <option value="ENS-1">ENS-1</option>
+                    <option value="ENS-2">ENS-2</option>
+                    <option value="ENS-3">ENS-3</option>
+                    <option value="ENS-4">ENS-4</option>
+                    <option value="CYD">CYD</option>
+                    <option value="MA">MA</option>
+                    <option value="MAQ">MAQ</option>
+                    <option value="PINT">PINT</option>
+                    <option value="EB">EB</option>
+                    <option value="IE">IE</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <input type="text" name="folio_numero[]" class="form-control form-control-sm" 
+                       placeholder="0000" maxlength="4" pattern="\\d{1,4}" required
+                       oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0,4)">
+            </div>
+            <div class="col-md-4">
+                <select name="folio_accion[]" class="form-select form-select-sm" required>
+                    <option value="">Acción</option>
+                    <option value="En cuarentena">En cuarentena</option>
+                    <option value="Retrabajo">Retrabajo</option>
+                    <option value="Reproceso">Reproceso</option>
+                    <option value="LBC">Liberación bajo concesión</option>
+                    <option value="Reemplazo">Reemplazo/Revision INC</option>
+                    <option value="Desecho">Desecho/Reutilizar</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="button" class="btn btn-outline-danger btn-sm w-100 btnEliminarFolio" 
+                        data-folio-target="${contadorFolios}">
+                    🗑️
+                </button>
+            </div>
+            <div class="col-12 mt-2">
+                <label class="form-label fw-bold small">Descripción del folio:</label>
+                <textarea name="folio_descripcion[]" class="form-control form-control-sm" 
+                          rows="2" placeholder="Describe el problema o hallazgo encontrado..." required></textarea>
+            </div>
+            <div class="col-12 mt-1">
+                <small class="text-muted">Vista previa: <span class="fw-bold" id="preview_${contadorFolios}">Área Número Acción</span></small>
+            </div>
+        `;
+        
+        setTimeout(() => {
+            const area = div.querySelector('select[name="folio_area[]"]');
+            const numero = div.querySelector('input[name="folio_numero[]"]');
+            const accion = div.querySelector('select[name="folio_accion[]"]');
+            const preview = div.querySelector(`#preview_${contadorFolios}`);
+            
+            function actualizarPreview() {
+                const areaVal = area.value || 'Área';
+                const numeroVal = numero.value || 'Número';
+                const accionVal = accion.value || 'Acción';
+                preview.textContent = `${areaVal} ${numeroVal} ${accionVal}`;
+            }
+            
+            area.addEventListener('change', actualizarPreview);
+            numero.addEventListener('input', actualizarPreview);
+            accion.addEventListener('change', actualizarPreview);
+        }, 0);
+        
+        return div;
+    }
+
+    /**
+     * Limpia todos los folios del formulario
+     */
+    function limpiarFolios() {
+        contenedorFolios.classList.add("d-none");
+        listaFolios.innerHTML = "";
+        contadorFolios = 0;
+    }
+
+    /**
+     * Renumera los folios después de eliminar uno
+     */
+    function renumerarFolios() {
+        const foliosExistentes = listaFolios.querySelectorAll('[data-folio-id]');
+        
+        foliosExistentes.forEach((folio, index) => {
+            const numeroFolio = index + 1;
+            folio.setAttribute('data-folio-id', numeroFolio);
+            
+            const label = folio.querySelector('.form-label');
+            if (label) {
+                label.textContent = `📋 Folio #${numeroFolio}`;
+            }
+            
+            const preview = folio.querySelector('[id^="preview_"]');
+            if (preview) {
+                preview.id = `preview_${numeroFolio}`;
+            }
+            
+            const btnEliminar = folio.querySelector('.btnEliminarFolio');
+            if (btnEliminar) {
+                btnEliminar.setAttribute('data-folio-target', numeroFolio);
+            }
+            
+            const area = folio.querySelector('select[name="folio_area[]"]');
+            const numero = folio.querySelector('input[name="folio_numero[]"]');
+            const accion = folio.querySelector('select[name="folio_accion[]"]');
+            const previewElement = folio.querySelector(`#preview_${numeroFolio}`);
+            
+            if (area && numero && accion && previewElement) {
+                const valorArea = area.value;
+                const valorNumero = numero.value;
+                const valorAccion = accion.value;
+                
+                const newArea = area.cloneNode(true);
+                const newNumero = numero.cloneNode(true);
+                const newAccion = accion.cloneNode(true);
+                
+                newArea.value = valorArea;
+                newNumero.value = valorNumero;
+                newAccion.value = valorAccion;
+                
+                area.parentNode.replaceChild(newArea, area);
+                numero.parentNode.replaceChild(newNumero, numero);
+                accion.parentNode.replaceChild(newAccion, accion);
+                
+                function actualizarPreview() {
+                    const areaVal = newArea.value || 'Área';
+                    const numeroVal = newNumero.value || 'Número';
+                    const accionVal = newAccion.value || 'Acción';
+                    previewElement.textContent = `${areaVal} ${numeroVal} ${accionVal}`;
+                }
+                
+                newArea.addEventListener('change', actualizarPreview);
+                newNumero.addEventListener('input', actualizarPreview);
+                newAccion.addEventListener('change', actualizarPreview);
+                
+                actualizarPreview();
+            }
+        });
+        
+        contadorFolios = foliosExistentes.length;
+    }
+
+    /**
+     * Elimina un folio específico
+     */
+    function eliminarFolio(folioId) {
+        const elemento = document.querySelector(`[data-folio-id="${folioId}"]`);
+        if (elemento) {
+            elemento.remove();
+            renumerarFolios();
+        }
+        
+        if (listaFolios.children.length === 0) {
+            contenedorFolios.classList.add("d-none");
+        }
+    }
+
+    
+    // ================================================================
+    // SECCIÓN 9: INICIALIZACIÓN
+    // ================================================================
+
+    // Cargar subcategorías en el select
+    Object.keys(subcategoriasMap).forEach(sub => {
+        const opt = document.createElement("option");
+        opt.value = sub;
+        opt.textContent = sub;
+        subcategoriaSelect.appendChild(opt);
+    });
+
+    // Configurar límites de fecha (hoy y 2 días atrás)
+    const hoy = new Date();
+    const hace2dias = new Date();
+    hace2dias.setDate(hoy.getDate() - 2);
+
+    fechaInput.max = formatoFecha(hoy);
+    fechaInput.min = formatoFecha(hace2dias);
+    fechaInput.value = formatoFecha(hoy);
+
+    // Cargar soldadores activos
+    cargarSoldadoresActivos();
+
+    
+    // ================================================================
+    // SECCIÓN 10: EVENT LISTENERS - CAMPOS PRINCIPALES
+    // ================================================================
+
+    /**
+     * Listener para cambio de subcategoría
+     * Actualiza el tipo y categoría de fabricación
+     */
+    subcategoriaSelect.addEventListener("change", () => {
+        const sub = subcategoriaSelect.value;
+        if (sub && subcategoriasMap[sub]) {
+            tipoFabricacionInput.value = subcategoriasMap[sub].tipo;
+            categoriaFabricacionInput.value = subcategoriasMap[sub].categoria;
+        } else {
+            tipoFabricacionInput.value = "";
+            categoriaFabricacionInput.value = "";
+        }
+    });
+
+    /**
+     * Listener para cambio de proceso principal
+     * Gestiona subprocesos, ensamble y maquila
+     */
+    proceso.addEventListener("change", () => {
+        contenedorSubprocesos.innerHTML = "";
+
+        resetCNC();
+        resetPintura();
+        resetSoldadura();
+
+        // Crear subprocesos si existen
+        if (procesos[proceso.value]) {
+            contenedorSubprocesos.classList.remove("d-none");
+            contenedorSubprocesos.appendChild(crearSelect(procesos[proceso.value]));
+        } else {
+            contenedorSubprocesos.classList.add("d-none");
+        }
+
+        // Mostrar selector de ensamble si el proceso es Ensamble
+        if (proceso.value === "Ensamble") {
+            contenedorEnsamble.classList.remove("d-none");
+            ensamble.setAttribute("required", "required");
+        } else {
+            contenedorEnsamble.classList.add("d-none");
+            ensamble.value = "";
+            ensamble.removeAttribute("required");
+        }
+
+        // Mostrar campos de maquila si el proceso es Maquila
+        if (proceso.value === "Maquila") {
+            contenedorMaquila.classList.remove("d-none");
+            contenedorOrdenCompra.classList.remove("d-none");
+            proveedor.setAttribute("required", "required");
+            ordenCompra.setAttribute("required", "required");
+        } else {
+            contenedorMaquila.classList.add("d-none");
+            contenedorOrdenCompra.classList.add("d-none");
+            proveedor.value = "";
+            ordenCompra.value = "";
+            proveedor.removeAttribute("required");
+            ordenCompra.removeAttribute("required");
+        }
+
+        actualizarVisibilidadFolios();
+        actualizarBotonEspecial();
+    });
+
+    /**
+     * Listener para cambio de ensamble
+     * Actualiza la lista de soldadores disponibles
+     */
+    ensamble.addEventListener("change", () => {
+        const soldadorSeleccionado = document.getElementById('numero_soldador');
+        const valorAnterior = soldadorSeleccionado.value;
+        
+        actualizarSelectSoldadores();
+        
+        if (valorAnterior) {
+            const opcionDisponible = Array.from(soldadorSeleccionado.options).find(
+                option => option.value === valorAnterior
+            );
+            
+            if (opcionDisponible) {
+                soldadorSeleccionado.value = valorAnterior;
+            } else {
+                soldadorSeleccionado.value = '';
+            }
+        }
+    });
+
+    /**
+     * Listener para cambios en subprocesos
+     */
+    contenedorSubprocesos.addEventListener("change", () => {
+        actualizarBotonEspecial();
+    });
+
+    
+    // ================================================================
+    // SECCIÓN 11: EVENT LISTENERS - HORARIOS
+    // ================================================================
+
+    /**
+     * Listener para hora de inicio
+     * Establece la hora mínima de término
+     */
+    horaInicio.addEventListener("change", () => {
+        horaFin.min = horaInicio.value;
+    });
+
+    /**
+     * Listener para hora de término
+     * Valida que no sea menor a la de inicio
+     */
+    horaFin.addEventListener("change", () => {
+        if (horaFin.value < horaInicio.value) {
+            alert("⚠️ La hora de término no puede ser menor que la hora de inicio.");
+            horaFin.value = horaInicio.value;
+        }
+    });
+
+    
+    // ================================================================
+    // SECCIÓN 12: EVENT LISTENERS - CONTROLES ESPECIALES
+    // ================================================================
+
+    /**
+     * Listener para aplicación de muestra (CNC)
+     */
+    aplicaMuestraSelect.addEventListener("change", () => {
+        const valor = aplicaMuestraSelect.value;
+        if (valor === "si") {
+            aplicoMuestra.value = "si";
+        } else {
+            aplicoMuestra.value = "no";
+        }
+    });
+
+    /**
+     * Listener para aplicación de prueba (Pintura)
+     */
+    aplicaPruebaSelect.addEventListener("change", () => {
+        const valor = aplicaPruebaSelect.value;
+        if (valor === "si") {
+            aplicoPrueba.value = "si";
+            contenedorTiposPrueba.classList.remove("d-none");
+        } else {
+            aplicoPrueba.value = "no";
+                }
+    });
+
+    /**
+     * Listener para aplicación de prueba especial
+     */
+    aplicaEspecialSelect.addEventListener("change", () => {
+        const valor = aplicaEspecialSelect.value;
+        if (valor === "si") {
+            aplicoEspecial.value = "si";
+            contenedorTiposEspecial.classList.remove("d-none");
+        } else {
+            aplicoEspecial.value = "no";
+                }
+    });
+
+    
+    // ================================================================
+    // SECCIÓN 13: EVENT LISTENERS - CANTIDADES
+    // ================================================================
+
+    cantidad.addEventListener("input", actualizarCantidades);
+    cantidadLiberado.addEventListener("input", actualizarCantidades);
+    cantidadPNC.addEventListener("input", actualizarCantidades);
+    cantidadRetrabajo.addEventListener("input", actualizarCantidades);
+    cantidadReproceso.addEventListener("input", actualizarCantidades);
+    cantidadConcesion.addEventListener("input", actualizarCantidades);
+
+    
+    // ================================================================
+    // SECCIÓN 14: EVENT LISTENERS - FOLIOS
+    // ================================================================
+
+    /**
+     * Listener para aplicación de folios
+     */
+    aplicaFolioSelect.addEventListener("change", () => {
+        const valor = aplicaFolioSelect.value;
+        
+        if (valor === "si") {
+            contenedorFolios.classList.remove("d-none");
+            
+            if (listaFolios.children.length === 0) {
+                const primerFolio = crearCampoFolio();
+                listaFolios.appendChild(primerFolio);
+                primerFolio.querySelector('input').focus();
+            }
+        } else if (valor === "no") {
+            limpiarFolios();
+        }
+    });
+
+    /**
+     * Listener para agregar nuevo folio
+     */
+    btnAgregarFolio.addEventListener("click", () => {
+        const nuevoFolio = crearCampoFolio();
+        listaFolios.appendChild(nuevoFolio);
+        nuevoFolio.querySelector('input').focus();
+    });
+
+    /**
+     * Listener delegado para eliminar folios
+     */
+    listaFolios.addEventListener("click", (e) => {
+        if (e.target.classList.contains("btnEliminarFolio")) {
+            const folioId = parseInt(e.target.getAttribute("data-folio-target"));
+            eliminarFolio(folioId);
+        }
+    });
+
+    
+    // ================================================================
+    // SECCIÓN 15: EVENT LISTENERS - SOLDADURA
+    // ================================================================
+
+    /**
+     * Listener para aplicación de soldadura
+     */
+    aplicaSoldaduraSelect.addEventListener("change", () => {
+        const valor = aplicaSoldaduraSelect.value;
+        
+        if (valor === "si") {
+            
+            aplicoSoldadura.value = "si";
+            
+            contenedorNumeroSoldador.classList.remove("d-none");
+            contenedorSoldaduraCumple.classList.remove("d-none");
+            numeroSoldador.setAttribute("required", "required");
+            soldaduraCumpleSelect.setAttribute("required", "required");
+        } else {
+            
+            aplicoSoldadura.value = "no";
+            
+            contenedorNumeroSoldador.classList.add("d-none");
+            contenedorSoldaduraCumple.classList.add("d-none");
+            contenedorDiscontinuidades.classList.add("d-none");
+            numeroSoldador.value = "";
+            numeroSoldador.removeAttribute("required");
+            soldaduraCumpleSelect.value = "";
+            soldaduraCumpleSelect.removeAttribute("required");
+            document.querySelectorAll('input[name="discontinuidades[]"]').forEach(ch => ch.checked = false);
+        }
+    });
+
+    /**
+     * Listener para cumplimiento de soldadura
+     */
+    soldaduraCumpleSelect.addEventListener("change", () => {
+        const valor = soldaduraCumpleSelect.value;
+        if (valor === "no") {
+            contenedorDiscontinuidades.classList.remove("d-none");
+        } else {
+            contenedorDiscontinuidades.classList.add("d-none");
+            document.querySelectorAll('input[name="discontinuidades[]"]').forEach(ch => ch.checked = false);
+        }
+    });
+
+    
+    // ================================================================
+    // SECCIÓN 16: BOTÓN LIMPIAR
+    // ================================================================
+
+    /**
+     * Listener para botón de limpiar formulario
+     */
+    btnLimpiar.addEventListener("click", () => {
+        if (confirm("¿Estás seguro de limpiar el formulario? Se perderán todos los datos ingresados.")) {
+            form.reset();
+            
+            // Resetear campos ocultos
+
+            aplicoMuestra.value = "no";
+            aplicoPrueba.value = "no";
+            aplicoEspecial.value = "no";
+            aplicoSoldadura.value = "no";
+
+            tipoFabricacionInput.value = "";
+            categoriaFabricacionInput.value = "";
+            
+            // Ocultar todos los contenedores dinámicos
+            contenedorSubprocesos.classList.add("d-none");
+            contenedorSubprocesos.innerHTML = "";
+            contenedorMuestra.classList.add("d-none");
+            contenedorPruebaPintura.classList.add("d-none");
+            contenedorTiposPrueba.classList.add("d-none");
+            contenedorEspecial.classList.add("d-none");
+            contenedorTiposEspecial.classList.add("d-none");
+            contenedorPlantilla.classList.add("d-none");
+            contenedorSoldadura.classList.add("d-none");
+            contenedorNumeroSoldador.classList.add("d-none");
+            contenedorSoldaduraCumple.classList.add("d-none");
+            contenedorDiscontinuidades.classList.add("d-none");
+            contenedorMaquila.classList.add("d-none");
+            contenedorOrdenCompra.classList.add("d-none");
+            contenedorEnsamble.classList.add("d-none");
+            contenedorAplicaFolio.classList.add("d-none");
+            aplicaFolioSelect.value = "";
+            
+            limpiarFolios();
+            
+            // Desmarcar todos los checkboxes
+            tiposPruebaChecks().forEach(ch => ch.checked = false);
+            tiposEspecialChecks().forEach(ch => ch.checked = false);
+            document.querySelectorAll('input[name="discontinuidades[]"]').forEach(ch => ch.checked = false);
+            document.querySelectorAll('input[name="validando_plantilla"]').forEach(r => r.checked = false);
+            
+            // Restaurar fecha actual
+            fechaInput.value = formatoFecha(new Date());
+            
+            // Remover atributos required de campos opcionales
+            proveedor.removeAttribute("required");
+            ordenCompra.removeAttribute("required");
+            ensamble.removeAttribute("required");
+            numeroSoldador.removeAttribute("required");
+            soldaduraCumpleSelect.removeAttribute("required");
+            
+            alert("✅ Formulario limpiado correctamente");
+        }
+    });
+
+    
+    // ================================================================
+    // SECCIÓN 17: ENVÍO DEL FORMULARIO
+    // ================================================================
+
+    /**
+     * Listener para envío del formulario
+     * Valida y envía los datos al servidor
+     */
+    form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        
+        let errores = [];
+        
+        // Validar pruebas de pintura
+        if (!contenedorTiposPrueba.classList.contains("d-none")) {
+            const pruebasSeleccionadas = Array.from(tiposPruebaChecks()).filter(ch => ch.checked);
+            if (pruebasSeleccionadas.length === 0) {
+                errores.push("Debes seleccionar al menos un tipo de prueba de pintura");
+            }
+        }
+        
+        // Validar pruebas especiales
+        if (!contenedorTiposEspecial.classList.contains("d-none")) {
+            const especialesSeleccionadas = Array.from(tiposEspecialChecks()).filter(ch => ch.checked);
+            if (especialesSeleccionadas.length === 0) {
+                errores.push("Debes seleccionar al menos un tipo de prueba especial");
+            }
+        }
+        
+        // Validar discontinuidades
+        if (!contenedorDiscontinuidades.classList.contains("d-none")) {
+            const discontinuidadesSeleccionadas = Array.from(document.querySelectorAll('input[name="discontinuidades[]"]')).filter(ch => ch.checked);
+            if (discontinuidadesSeleccionadas.length === 0) {
+                errores.push("Debes seleccionar al menos una discontinuidad");
+            }
+        }
+        
+        // Mostrar errores si existen
+        if (errores.length > 0) {
+            alert("⚠️ Errores en el formulario:\n\n" + errores.join("\n"));
+            return false;
+        }
+        
+        // Deshabilitar botón de guardar
+        const btnGuardar = form.querySelector('button[type="submit"]');
+        const textoOriginal = btnGuardar.innerHTML;
+        btnGuardar.disabled = true;
+        btnGuardar.innerHTML = '⏳ Guardando...';
+        
+        try {
+            const formData = new FormData(form);
+            formData.append('accion', 'crear');
+            
+            // CRÍTICO: Forzar valores de campos hidden
+            formData.set('aplico_muestra', aplicoMuestra.value);
+            formData.set('aplico_prueba', aplicoPrueba.value);
+            formData.set('aplico_especial', aplicoEspecial.value);
+            formData.set('aplico_soldadura', aplicoSoldadura.value);
+            
+            // CRÍTICO: Limpiar campos select que están ocultos o vacíos
+            const selectFields = [
+                'aplica_muestra_select',
+                'aplica_prueba_select',
+                'aplica_especial_select',
+                'aplica_soldadura_select',
+                'soldadura_cumple_select',
+                'aplica_folio_select',
+                'validando_plantilla'
+            ];
+            
+            selectFields.forEach(field => {
+                const value = formData.get(field);
+                if (!value || value === '' || value.trim() === '') {
+                    formData.delete(field);
+                }
+            });
+            
+            // CRÍTICO: Si no aplica muestra, eliminar su select
+
+            if (aplicoMuestra.value === "no") {
+                formData.delete('aplica_muestra_select');
+            }
+
+            if (aplicoPrueba.value === "no") {
+                formData.delete('aplica_prueba_select');
+                formData.delete('tipos_prueba[]');
+            }
+
+            if (aplicoEspecial.value === "no") {
+                formData.delete('aplica_especial_select');
+                formData.delete('tipos_especial[]');
+            }
+
+            if (aplicoSoldadura.value === "no") {
+                formData.delete('aplica_soldadura_select');
+                formData.delete('numero_soldador');
+                formData.delete('soldadura_cumple_select');
+                formData.delete('discontinuidades[]');
+            }
+
+            
+            // CRÍTICO: Si proceso no es Maquila, eliminar datos de maquila
+            if (proceso.value !== 'Maquila') {
+                formData.delete('proveedor');
+                formData.delete('orden_compra');
+            }
+            
+            // CRÍTICO: Si proceso no es Ensamble, eliminar ensamble
+            if (proceso.value !== 'Ensamble') {
+                formData.delete('ensamble');
+            }
+            
+            // CRÍTICO: Validar tipo_fabricacion y categoria_fabricacion
+            const tipoFab = formData.get('tipo_fabricacion');
+            const categoriaFab = formData.get('categoria_fabricacion');
+            
+            if (!tipoFab || tipoFab === '' || tipoFab === '0') {
+                formData.delete('tipo_fabricacion');
+            }
+            
+            if (!categoriaFab || categoriaFab === '' || categoriaFab === '0') {
+                formData.delete('categoria_fabricacion');
+            }
+            
+            // DEBUG: Mostrar qué se está enviando
+            console.log('=== DATOS A ENVIAR (DESDE JS) ===');
+            for (let [key, value] of formData.entries()) {
+                console.log(`${key}: ${value}`);
+            }
+            console.log('==================================');
+            
+            const response = await fetch('modules/registrar_inspecciones/InspeccionController.php', {
+                method: 'POST',
+                body: formData
+            });
+            
+            if (!response.ok) {
+                throw new Error(`Error HTTP: ${response.status}`);
+            }
+            
+            const result = await response.json();
+            
+            if (result.exito) {
+                alert('✅ ' + result.mensaje + (result.datos?.id ? '\nID de inspección: ' + result.datos.id : ''));
+                
+                // Limpiar formulario después de guardar exitosamente
+                form.reset();
+                
+
+                aplicoMuestra.value = "no";
+                aplicoPrueba.value = "no";
+                aplicoEspecial.value = "no";
+                aplicoSoldadura.value = "no";
+
+                tipoFabricacionInput.value = "";
+                categoriaFabricacionInput.value = "";
+                
+                contenedorSubprocesos.classList.add("d-none");
+                contenedorSubprocesos.innerHTML = "";
+                contenedorMuestra.classList.add("d-none");
+                contenedorPruebaPintura.classList.add("d-none");
+                contenedorTiposPrueba.classList.add("d-none");
+                contenedorEspecial.classList.add("d-none");
+                contenedorTiposEspecial.classList.add("d-none");
+                contenedorPlantilla.classList.add("d-none");
+                contenedorSoldadura.classList.add("d-none");
+                contenedorNumeroSoldador.classList.add("d-none");
+                contenedorSoldaduraCumple.classList.add("d-none");
+                contenedorDiscontinuidades.classList.add("d-none");
+                contenedorMaquila.classList.add("d-none");
+                contenedorOrdenCompra.classList.add("d-none");
+                contenedorEnsamble.classList.add("d-none");
+                contenedorAplicaFolio.classList.add("d-none");
+                aplicaFolioSelect.value = "";
+                
+                limpiarFolios();
+                
+                tiposPruebaChecks().forEach(ch => ch.checked = false);
+                tiposEspecialChecks().forEach(ch => ch.checked = false);
+                document.querySelectorAll('input[name="discontinuidades[]"]').forEach(ch => ch.checked = false);
+                document.querySelectorAll('input[name="validando_plantilla"]').forEach(r => r.checked = false);
+                
+                fechaInput.value = formatoFecha(new Date());
+                
+            } else {
+                alert('❌ ' + result.mensaje);
+            }
+            
+        } catch (error) {
+            console.error('Error completo:', error);
+            alert('❌ Error de conexión: ' + error.message + '\nRevisa la consola (F12) para más detalles');
+        } finally {
+            btnGuardar.disabled = false;
+            btnGuardar.innerHTML = textoOriginal;
+        }
+    });
+
+});
+
+// ================================================================
+// FIN DEL SCRIPT
+// ================================================================
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<?php
+class InspeccionModel {
+    private $conexion;
+
+    public function __construct($conexion) {
+        $this->conexion = $conexion;
+    }
+
+    private function ref_values($arr) {
+        if (strnatcmp(phpversion(), '5.3') >= 0) {
+            $refs = array();
+            foreach ($arr as $key => $value) {
+                $refs[$key] = &$arr[$key];
+            }
+            return $refs;
+        }
+        return $arr;
+    }
+
+    /**
+     * Normaliza valores para la base de datos (CORREGIDO)
+     */
+    private function normalizeValue($value) {
+        // Si es NULL, devolver NULL
+        if ($value === null) {
+            return null;
+        }
+        
+        // Si NO es string, devolver tal cual
+        if (!is_string($value)) {
+            return $value;
+        }
+        
+        // Si es string, limpiar espacios
+        $trimmed = trim($value);
+        
+        // Si está vacío, devolver NULL
+        if ($trimmed === '') {
+            return null;
+        }
+        
+        // Devolver el valor limpio
+        return $trimmed;
+    }
+
+    /**
+     * Obtiene el ID del soldador por su número
+     */
+    private function obtenerSoldadorId($numeroSoldador) {
+        if (empty($numeroSoldador)) {
+            return null;
+        }
+        
+        $stmt = $this->conexion->prepare("SELECT id FROM soldadores WHERE numero_soldador = ? LIMIT 1");
+        $stmt->bind_param("s", $numeroSoldador);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        $row = $result->fetch_assoc();
+        $stmt->close();
+        
+        return $row ? $row['id'] : null;
+    }
+
+    /**
+     * Procesa los datos del formulario para inserción/actualización
+     */
+    private function process_data_for_db(array $datos): array {
+        $data = [];
+        
+        // INFORMACIÓN DEL INSPECTOR
+        $data['usuario_id'] = $_SESSION['id'] ?? null;
+        $data['inspector'] = $datos['inspector'] ?? '';
+        
+        // INFORMACIÓN DEL PROCESO
+        $data['proceso'] = $datos['proceso'] ?? '';
+        $data['subproceso_nivel_1'] = $this->normalizeValue($datos['subproceso_1'] ?? null);
+        $data['subproceso_nivel_2'] = $this->normalizeValue($datos['subproceso_2'] ?? null);
+        $data['subproceso_nivel_3'] = $this->normalizeValue($datos['subproceso_3'] ?? null);
+        
+        // FECHA Y HORARIOS
+        $data['fecha_inspeccion'] = $datos['fecha'] ?? '';
+        $data['hora_inicio'] = $datos['hora_inicio'] ?? '';
+        $data['hora_fin'] = $datos['hora_fin'] ?? '';
+        
+        // CÓDIGOS DE IDENTIFICACIÓN
+        $data['gic'] = $datos['gic'] ?? '';
+        $data['ib'] = $datos['ib'] ?? '';
+        
+        // TIPO DE FABRICACIÓN
+        $data['tipo_fabricacion'] = $this->normalizeValue($datos['tipo_fabricacion'] ?? null);
+        $data['categoria_fabricacion'] = $this->normalizeValue($datos['categoria_fabricacion'] ?? null);
+        $data['subcategoria'] = $datos['subcategoria'] ?? '';
+        $data['area_ensamble'] = $this->normalizeValue($datos['ensamble'] ?? null);
+        
+        // CANTIDADES INSPECCIONADAS
+        $data['cantidad_revisadas'] = intval($datos['cantidad'] ?? 0);
+        $data['cantidad_liberado'] = intval($datos['cantidad_liberado'] ?? 0);
+        $data['cantidad_pnc'] = intval($datos['cantidad_pnc'] ?? 0);
+        $data['cantidad_retrabajo'] = intval($datos['cantidad_retrabajo'] ?? 0);
+        $data['cantidad_reproceso'] = intval($datos['cantidad_reproceso'] ?? 0);
+        $data['cantidad_concesion'] = intval($datos['cantidad_concesion'] ?? 0);
+        
+        // ✅ CAMPOS ÚNICOS SIMPLIFICADOS
+        $data['aplico_muestra'] = intval($datos['aplico_muestra'] ?? 0);
+        $data['aplica_muestra_select'] = $this->normalizeValue($datos['aplica_muestra_select'] ?? null);
+        
+        $data['aplico_prueba'] = intval($datos['aplico_prueba'] ?? 0);
+        $data['aplica_prueba_select'] = $this->normalizeValue($datos['aplica_prueba_select'] ?? null);
+        $data['tipos_prueba_pintura'] = $this->normalizeValue($datos['tipos_prueba'] ?? null);
+        
+        $data['validando_plantilla'] = $this->normalizeValue($datos['validando_plantilla'] ?? null);
+        
+        $data['aplico_especial'] = intval($datos['aplico_especial'] ?? 0);
+        $data['aplica_especial_select'] = $this->normalizeValue($datos['aplica_especial_select'] ?? null);
+        $data['tipos_especial'] = $this->normalizeValue($datos['tipos_especial'] ?? null);
+        
+        $data['aplico_soldadura'] = intval($datos['aplico_soldadura'] ?? 0);
+        $data['aplica_soldadura_select'] = $this->normalizeValue($datos['aplica_soldadura_select'] ?? null);
+        $data['numero_soldador'] = $this->normalizeValue($datos['numero_soldador'] ?? null);
+        $data['soldador_id'] = $this->obtenerSoldadorId($data['numero_soldador']);
+        $data['soldadura_cumple_select'] = $this->normalizeValue($datos['soldadura_cumple_select'] ?? null);
+        $data['discontinuidades'] = $this->normalizeValue($datos['discontinuidades'] ?? null);
+        
+        $data['proveedor'] = $this->normalizeValue($datos['proveedor'] ?? null);
+        $data['orden_compra'] = $this->normalizeValue($datos['orden_compra'] ?? null);
+        $data['aplica_folio_select'] = $this->normalizeValue($datos['aplica_folio_select'] ?? null);
+        
+        // 🔍 DEBUG
+        error_log("=== DATOS PROCESADOS PARA DB ===");
+        error_log("aplica_especial_select: " . var_export($data['aplica_especial_select'], true));
+        error_log("aplica_soldadura_select: " . var_export($data['aplica_soldadura_select'], true));
+        error_log("soldadura_cumple_select: " . var_export($data['soldadura_cumple_select'], true));
+        error_log("categoria_fabricacion: " . var_export($data['categoria_fabricacion'], true));
+        error_log("================================");
+        
+        return $data;
+    }
+
+    /**
+     * Crea una nueva inspección
+     */
+    public function crear($datos) {
+        $data = $this->process_data_for_db($datos);
+        $this->conexion->begin_transaction();
+        
+        try {
+            $sql = "INSERT INTO `inspecciones` (
+                usuario_id, inspector, proceso, subproceso_nivel_1, subproceso_nivel_2, subproceso_nivel_3,
+                fecha_inspeccion, hora_inicio, hora_fin, gic, ib,
+                tipo_fabricacion, categoria_fabricacion, subcategoria, area_ensamble,
+                cantidad_revisadas, cantidad_liberado, cantidad_pnc, cantidad_retrabajo, cantidad_reproceso, cantidad_concesion,
+                aplico_muestra, aplica_muestra_select,
+                aplico_prueba, aplica_prueba_select, tipos_prueba_pintura,
+                validando_plantilla,
+                aplico_especial, aplica_especial_select, tipos_especial,
+                aplico_soldadura, aplica_soldadura_select, soldador_id, numero_soldador, soldadura_cumple_select, discontinuidades,
+                proveedor, orden_compra,
+                aplica_folio_select
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            
+            $stmt = $this->conexion->prepare($sql);
+            
+            if (!$stmt) {
+                throw new Exception("Error al preparar consulta: " . $this->conexion->error);
+            }
+            
+            // Tipos: i=int, s=string
+            $types = "isssssssssssisssiiiiiiisisssissississss";
+            
+            $params = [
+                $types,
+                $data['usuario_id'],
+                $data['inspector'],
+                $data['proceso'],
+                $data['subproceso_nivel_1'],
+                $data['subproceso_nivel_2'],
+                $data['subproceso_nivel_3'],
+                $data['fecha_inspeccion'],
+                $data['hora_inicio'],
+                $data['hora_fin'],
+                $data['gic'],
+                $data['ib'],
+                $data['tipo_fabricacion'],
+                $data['categoria_fabricacion'],
+                $data['subcategoria'],
+                $data['area_ensamble'],
+                $data['cantidad_revisadas'],
+                $data['cantidad_liberado'],
+                $data['cantidad_pnc'],
+                $data['cantidad_retrabajo'],
+                $data['cantidad_reproceso'],
+                $data['cantidad_concesion'],
+                $data['aplico_muestra'],
+                $data['aplica_muestra_select'],
+                $data['aplico_prueba'],
+                $data['aplica_prueba_select'],
+                $data['tipos_prueba_pintura'],
+                $data['validando_plantilla'],
+                $data['aplico_especial'],
+                $data['aplica_especial_select'],
+                $data['tipos_especial'],
+                $data['aplico_soldadura'],
+                $data['aplica_soldadura_select'],
+                $data['soldador_id'],
+                $data['numero_soldador'],
+                $data['soldadura_cumple_select'],
+                $data['discontinuidades'],
+                $data['proveedor'],
+                $data['orden_compra'],
+                $data['aplica_folio_select']
+            ];
+
+            $stmt->bind_param(...$this->ref_values($params));
+
+            if (!$stmt->execute()) {
+                throw new Exception("Error al insertar inspección: " . $stmt->error);
+            }
+            
+            $inspeccion_id = $this->conexion->insert_id;
+            $stmt->close();
+            
+            // Insertar folios si existen
+            if (isset($datos['folios']) && is_array($datos['folios']) && count($datos['folios']) > 0) {
+                $this->insertarFolios($inspeccion_id, $datos['folios']);
+            }
+            
+            $this->conexion->commit();
+            
+            return $inspeccion_id;
+            
+        } catch (Exception $e) {
+            $this->conexion->rollback();
+            throw $e;
+        }
+    }
+
+    /**
+     * Inserta los folios asociados a una inspección
+     */
+    private function insertarFolios($inspeccion_id, $folios) {
+        $sql_folio = "INSERT INTO folios_inspeccion (inspeccion_id, folio_area, folio_numero, folio_accion) VALUES (?, ?, ?, ?)";
+        $stmt_folio = $this->conexion->prepare($sql_folio);
+        
+        if (!$stmt_folio) {
+            throw new Exception("Error al preparar consulta de folios: " . $this->conexion->error);
+        }
+        
+        foreach ($folios as $folio) {
+            $area = $folio['area'] ?? '';
+            $numero = $folio['numero'] ?? '';
+            $accion = $folio['accion'] ?? '';
+
+            if (empty($area) || empty($numero) || empty($accion)) {
+                continue; 
+            }
+            
+            $stmt_folio->bind_param("isss", $inspeccion_id, $area, $numero, $accion);
+            
+            if (!$stmt_folio->execute()) {
+                throw new Exception("Error al insertar folio: " . $stmt_folio->error);
+            }
+        }
+        
+        $stmt_folio->close();
+    }
+
+    /**
+     * Lista todas las inspecciones
+     */
+    public function listar() {
+        $sql = "SELECT i.*, u.usuario as nombre_usuario, u.empresa 
+                FROM inspecciones i
+                LEFT JOIN usuarios u ON i.usuario_id = u.id
+                ORDER BY i.fecha_inspeccion DESC, i.hora_inicio DESC";
+        $result = $this->conexion->query($sql);
+        return $result;
+    }
+
+    /**
+     * Obtiene una inspección por ID
+     */
+    public function obtener($id) {
+        $sql = "SELECT i.*, 
+                       u.usuario as nombre_usuario, u.empresa,
+                       s.nombre as soldador_nombre, s.apellido as soldador_apellido
+                FROM inspecciones i
+                LEFT JOIN usuarios u ON i.usuario_id = u.id
+                LEFT JOIN soldadores s ON i.soldador_id = s.id
+                WHERE i.id = ?";
+        
+        $stmt = $this->conexion->prepare($sql);
+        $stmt->bind_param("i", $id);
+        $stmt->execute();
+        return $stmt->get_result()->fetch_assoc();
+    }
+
+    /**
+     * Obtiene los folios de una inspección
+     */
+    public function obtenerFolios($inspeccion_id) {
+        $stmt = $this->conexion->prepare("SELECT * FROM folios_inspeccion WHERE inspeccion_id = ? ORDER BY id");
+        $stmt->bind_param("i", $inspeccion_id);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        
+        $folios = [];
+        while ($row = $result->fetch_assoc()) {
+            $folios[] = $row;
+        }
+        
+        return $folios;
+    }
+
+    /**
+     * Elimina los folios de una inspección
+     */
+    private function eliminarFolios($inspeccion_id) {
+        $stmt = $this->conexion->prepare("DELETE FROM folios_inspeccion WHERE inspeccion_id = ?");
+        $stmt->bind_param("i", $inspeccion_id);
+        $stmt->execute();
+        $stmt->close();
+    }
+    
+    /**
+     * Actualiza una inspección existente
+     */
+    public function actualizar($id, $datos) {
+        $data = $this->process_data_for_db($datos);
+        
+        $this->conexion->begin_transaction();
+        
+        try {
+            $sql = "UPDATE inspecciones SET 
+                usuario_id = ?, inspector = ?, proceso = ?, subproceso_nivel_1 = ?, subproceso_nivel_2 = ?, subproceso_nivel_3 = ?,
+                fecha_inspeccion = ?, hora_inicio = ?, hora_fin = ?, gic = ?, ib = ?,
+                tipo_fabricacion = ?, categoria_fabricacion = ?, subcategoria = ?, area_ensamble = ?,
+                cantidad_revisadas = ?, cantidad_liberado = ?, cantidad_pnc = ?, cantidad_retrabajo = ?, cantidad_reproceso = ?, cantidad_concesion = ?,
+                aplico_muestra = ?, aplica_muestra_select = ?,
+                aplico_prueba = ?, aplica_prueba_select = ?, tipos_prueba_pintura = ?,
+                validando_plantilla = ?,
+                aplico_especial = ?, aplica_especial_select = ?, tipos_especial = ?,
+                aplico_soldadura = ?, aplica_soldadura_select = ?, soldador_id = ?, numero_soldador = ?, soldadura_cumple_select = ?, discontinuidades = ?,
+                proveedor = ?, orden_compra = ?,
+                aplica_folio_select = ?
+                WHERE id = ?";
+            
+            $stmt = $this->conexion->prepare($sql);
+            
+            if (!$stmt) {
+                throw new Exception("Error al preparar consulta de actualización: " . $this->conexion->error);
+            }
+            
+            $types = "isssssssssssisssiiiiiiisisssissississssi";
+            
+            $params = [
+                $types,
+                $data['usuario_id'],
+                $data['inspector'],
+                $data['proceso'],
+                $data['subproceso_nivel_1'],
+                $data['subproceso_nivel_2'],
+                $data['subproceso_nivel_3'],
+                $data['fecha_inspeccion'],
+                $data['hora_inicio'],
+                $data['hora_fin'],
+                $data['gic'],
+                $data['ib'],
+                $data['tipo_fabricacion'],
+                $data['categoria_fabricacion'],
+                $data['subcategoria'],
+                $data['area_ensamble'],
+                $data['cantidad_revisadas'],
+                $data['cantidad_liberado'],
+                $data['cantidad_pnc'],
+                $data['cantidad_retrabajo'],
+                $data['cantidad_reproceso'],
+                $data['cantidad_concesion'],
+                $data['aplico_muestra'],
+                $data['aplica_muestra_select'],
+                $data['aplico_prueba'],
+                $data['aplica_prueba_select'],
+                $data['tipos_prueba_pintura'],
+                $data['validando_plantilla'],
+                $data['aplico_especial'],
+                $data['aplica_especial_select'],
+                $data['tipos_especial'],
+                $data['aplico_soldadura'],
+                $data['aplica_soldadura_select'],
+                $data['soldador_id'],
+                $data['numero_soldador'],
+                $data['soldadura_cumple_select'],
+                $data['discontinuidades'],
+                $data['proveedor'],
+                $data['orden_compra'],
+                $data['aplica_folio_select'],
+                $id
+            ];
+            
+            $stmt->bind_param(...$this->ref_values($params));
+            
+            if (!$stmt->execute()) {
+                throw new Exception("Error al actualizar inspección: " . $stmt->error);
+            }
+            
+            $stmt->close();
+            
+            // Actualizar folios
+            $this->eliminarFolios($id);
+            
+            if (isset($datos['folios']) && is_array($datos['folios']) && count($datos['folios']) > 0) {
+                $this->insertarFolios($id, $datos['folios']);
+            }
+            
+            $this->conexion->commit();
+            
+            return true;
+            
+        } catch (Exception $e) {
+            $this->conexion->rollback();
+            throw $e;
+        }
+    }
+
+    /**
+     * Elimina una inspección
+     */
+    public function eliminar($id) {
+        $this->conexion->begin_transaction();
+        
+        try {
+            $stmt = $this->conexion->prepare("DELETE FROM inspecciones WHERE id = ?");
+            $stmt->bind_param("i", $id);
+            
+            if (!$stmt->execute()) {
+                throw new Exception("Error al eliminar inspección: " . $stmt->error);
+            }
+            
+            $stmt->close();
+            $this->conexion->commit();
+            
+            return true;
+            
+        } catch (Exception $e) {
+            $this->conexion->rollback();
+            throw $e;
+        }
+    }
+
+    /**
+     * Obtiene soldadores activos
+     */
+    public function obtenerSoldadoresActivos() {
+        $sql = "SELECT 
+                    numero_soldador, 
+                    CONCAT(nombre, ' ', apellido) as nombre_completo, 
+                    empresa, 
+                    ensamble 
+                FROM soldadores 
+                WHERE estatus = 'ACTIVO' 
+                ORDER BY ensamble, numero_soldador";
+        
+        $result = $this->conexion->query($sql);
+        
+        if (!$result) {
+            error_log("Error en obtenerSoldadoresActivos: " . $this->conexion->error);
+            return [];
+        }
+        
+        $soldadores = [];
+        while ($row = $result->fetch_assoc()) {
+            $soldadores[] = $row;
+        }
+        
+        return $soldadores;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+// Configurar manejo de errores para JSON
+ini_set('display_errors', 0);
+error_reporting(E_ALL);
+
+require_once __DIR__ . '/../../config/database.php';
+require_once 'InspeccionModel.php';
+
+// Configurar respuesta JSON
+header('Content-Type: application/json; charset=utf-8');
+
+$model = new InspeccionModel($conexion);
+
+$accion = $_POST['accion'] ?? $_GET['accion'] ?? '';
+
+/**
+ * Función para enviar respuesta JSON
+ */
+function enviarRespuesta($exito, $mensaje, $datos = null) {
+    $response = ['exito' => $exito, 'mensaje' => $mensaje];
+    if ($datos !== null) {
+        $response['datos'] = $datos;
+    }
+    echo json_encode($response, JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+/**
+ * Validar sesión
+ */
+if (!isset($_SESSION['id'])) {
+    enviarRespuesta(false, 'Sesión no válida');
+}
+
+/**
+ * Función para recopilar y validar datos del formulario
+ */
+function recopilarDatosFormulario() {
+    // Helper para limpiar valores vacíos
+    $limpiarValor = function($valor) {
+        if (!isset($valor)) return NULL;
+        if (is_string($valor)) {
+            $limpio = trim($valor);
+            // CRÍTICO: Solo devolver NULL si está vacío, NO si es '0'
+            return ($limpio === '') ? NULL : $limpio;
+        }
+        return $valor;
+    };
+    
+    // Recopilar todos los datos
+    $datos = [
+        'inspector' => $_SESSION['usuario'],
+        'proceso' => isset($_POST['proceso']) ? trim($_POST['proceso']) : '',
+        
+        // Subprocesos
+        'subproceso_1' => $limpiarValor($_POST['subproceso_nivel_1'] ?? NULL),
+        'subproceso_2' => $limpiarValor($_POST['subproceso_nivel_2'] ?? NULL),
+        'subproceso_3' => $limpiarValor($_POST['subproceso_nivel_3'] ?? NULL),
+        
+        // Fechas y horarios
+        'fecha' => isset($_POST['fecha']) ? trim($_POST['fecha']) : '',
+        'hora_inicio' => isset($_POST['hora_inicio']) ? trim($_POST['hora_inicio']) : '',
+        'hora_fin' => isset($_POST['hora_fin']) ? trim($_POST['hora_fin']) : '',
+        
+        // Códigos
+        'gic' => isset($_POST['gic']) ? trim($_POST['gic']) : '',
+        'ib' => isset($_POST['ib']) ? trim($_POST['ib']) : '',
+        
+        // Tipo de fabricación - CORREGIDO
+        'tipo_fabricacion' => isset($_POST['tipo_fabricacion']) && $_POST['tipo_fabricacion'] !== '' 
+            ? $_POST['tipo_fabricacion'] 
+            : NULL,
+        'categoria_fabricacion' => isset($_POST['categoria_fabricacion']) && $_POST['categoria_fabricacion'] !== '' 
+            ? trim($_POST['categoria_fabricacion']) 
+            : NULL,
+        'subcategoria' => $limpiarValor($_POST['subcategoria'] ?? NULL),
+        'ensamble' => $limpiarValor($_POST['ensamble'] ?? NULL),
+        
+        // Cantidades - Vuelven a usar intval para que vacío sea 0 (según tu requerimiento)
+        // La conversión a intval(string_vacio) es 0
+        'cantidad' => isset($_POST['cantidad']) ? intval($_POST['cantidad']) : 0,
+        'cantidad_liberado' => isset($_POST['cantidad_liberado']) ? intval($_POST['cantidad_liberado']) : 0,
+        'cantidad_pnc' => isset($_POST['cantidad_pnc']) ? intval($_POST['cantidad_pnc']) : 0,
+        'cantidad_retrabajo' => isset($_POST['cantidad_retrabajo']) ? intval($_POST['cantidad_retrabajo']) : 0,
+        'cantidad_reproceso' => isset($_POST['cantidad_reproceso']) ? intval($_POST['cantidad_reproceso']) : 0,
+        'cantidad_concesion' => isset($_POST['cantidad_concesion']) ? intval($_POST['cantidad_concesion']) : 0,
+        
+        // Campos tipo tinyint (0/1)
+        'aplico_muestra' => isset($_POST['aplico_muestra']) ? intval($_POST['aplico_muestra']) : 0,
+        'aplico_prueba' => isset($_POST['aplico_prueba']) ? intval($_POST['aplico_prueba']) : 0,
+        'aplico_especial' => isset($_POST['aplico_especial']) ? intval($_POST['aplico_especial']) : 0,
+        'aplico_soldadura' => isset($_POST['aplico_soldadura']) ? intval($_POST['aplico_soldadura']) : 0,
+        
+        // Selectores adaptativos - Solo guardar si tienen valor real
+        'validando_plantilla' => $limpiarValor($_POST['validando_plantilla'] ?? NULL),
+        'aplica_muestra_select' => $limpiarValor($_POST['aplica_muestra_select'] ?? NULL),
+        'aplica_prueba_select' => $limpiarValor($_POST['aplica_prueba_select'] ?? NULL),
+        'aplica_especial_select' => $limpiarValor($_POST['aplica_especial_select'] ?? NULL),
+        'aplica_soldadura_select' => $limpiarValor($_POST['aplica_soldadura_select'] ?? NULL),
+        'aplica_folio_select' => $limpiarValor($_POST['aplica_folio_select'] ?? NULL),
+        
+        // Campos que se procesarán después
+        'tipos_prueba' => NULL,
+        'tipos_especial' => NULL,
+        'numero_soldador' => NULL,
+        'soldadura_cumple_select' => NULL,
+        'discontinuidades' => NULL,
+        
+        // Proveedor y OC
+        'proveedor' => $limpiarValor($_POST['proveedor'] ?? NULL),
+        'orden_compra' => $limpiarValor($_POST['orden_compra'] ?? NULL),
+    ];
+    
+    // Validaciones básicas
+    if (empty($datos['proceso'])) {
+        enviarRespuesta(false, 'El proceso es obligatorio');
+    }
+    
+    if (empty($datos['fecha']) || empty($datos['hora_inicio']) || empty($datos['hora_fin'])) {
+        enviarRespuesta(false, 'Fecha, hora de inicio y hora de fin son obligatorias');
+    }
+    
+    if (empty($datos['gic']) || empty($datos['ib'])) {
+        enviarRespuesta(false, 'GIC e IB son obligatorios');
+    }
+    
+    if ($datos['cantidad'] <= 0) {
+        enviarRespuesta(false, 'La cantidad debe ser mayor a 0');
+    }
+    
+    // CRÍTICO: 'subcategoria' se usa aquí. Si limpiaste 'subcategoria' para que sea NULL si está vacío
+    // debes permitir que la validación lo reconozca como vacío.
+    if (empty($datos['subcategoria'])) {
+        enviarRespuesta(false, 'Debes seleccionar qué se inspeccionó');
+    }
+    
+    // Validar suma de cantidades
+    $suma = $datos['cantidad_liberado'] + $datos['cantidad_pnc'] + 
+             $datos['cantidad_retrabajo'] + $datos['cantidad_reproceso'] + 
+             $datos['cantidad_concesion'];
+    
+    if ($suma > $datos['cantidad']) {
+         enviarRespuesta(false, 'La suma de cantidades no puede superar la cantidad total revisada');
+    }
+    
+    // Validar horarios
+    if (strtotime($datos['hora_fin']) <= strtotime($datos['hora_inicio'])) {
+         enviarRespuesta(false, 'La hora de fin debe ser mayor a la hora de inicio');
+    }
+    
+    // Procesar tipos de prueba (Array a String separado por comas)
+    if ($datos['aplico_prueba'] == 1 && isset($_POST['tipos_prueba']) && is_array($_POST['tipos_prueba'])) {
+        $datos['tipos_prueba'] = implode(',', $_POST['tipos_prueba']);
+    }
+    
+    // Procesar tipos especiales (Array a String separado por comas)
+    // El campo 'tipos_especial' puede venir como NULL si no se selecciona nada (aunque aplico_especial sea 1)
+    if ($datos['aplico_especial'] == 1 && isset($_POST['tipos_especial']) && is_array($_POST['tipos_especial'])) {
+        $datos['tipos_especial'] = implode(',', $_POST['tipos_especial']);
+    }
+    
+    // Procesar soldadura correctamente
+    if ($datos['aplico_soldadura'] == 1) {
+        $datos['numero_soldador'] = $limpiarValor($_POST['numero_soldador'] ?? NULL);
+        $datos['soldadura_cumple_select'] = $limpiarValor($_POST['soldadura_cumple_select'] ?? NULL);
+        
+        if ($datos['soldadura_cumple_select'] === 'no' && isset($_POST['discontinuidades']) && is_array($_POST['discontinuidades'])) {
+            $datos['discontinuidades'] = implode(',', $_POST['discontinuidades']);
+        }
+    }
+    
+    // Procesar folios (Manejo de arrays de folios)
+    $datos['folios'] = [];
+    if (isset($_POST['folio_area']) && is_array($_POST['folio_area'])) {
+        for ($i = 0; $i < count($_POST['folio_area']); $i++) {
+            if (!empty($_POST['folio_area'][$i]) && !empty($_POST['folio_numero'][$i]) && !empty($_POST['folio_accion'][$i])) {
+                $datos['folios'][] = [
+                    'area' => trim($_POST['folio_area'][$i]),
+                    'numero' => trim($_POST['folio_numero'][$i]),
+                    'accion' => trim($_POST['folio_accion'][$i])
+                ];
+            }
+        }
+    }
+    
+    // DEBUG: Log DETALLADO de datos recibidos
+    error_log("=== DATOS RECIBIDOS EN CONTROLADOR (POST RAW) ===");
+    error_log("aplica_especial_select POST: " . ($_POST['aplica_especial_select'] ?? 'NO EXISTE'));
+    error_log("aplica_soldadura_select POST: " . ($_POST['aplica_soldadura_select'] ?? 'NO EXISTE'));
+    error_log("soldadura_cumple_select POST: " . ($_POST['soldadura_cumple_select'] ?? 'NO EXISTE'));
+    error_log("categoria_fabricacion POST: " . ($_POST['categoria_fabricacion'] ?? 'NO EXISTE'));
+    error_log("cantidad_pnc POST: " . ($_POST['cantidad_pnc'] ?? 'NO EXISTE'));
+    error_log("cantidad_pnc PROCESADO (INT): " . $datos['cantidad_pnc']);
+    error_log("=== DATOS PROCESADOS ===");
+    error_log("Proceso: " . $datos['proceso']);
+    error_log("Aplico especial: " . $datos['aplico_especial']);
+    error_log("Aplica especial select: " . var_export($datos['aplica_especial_select'], true));
+    error_log("Tipos especial: " . var_export($datos['tipos_especial'], true));
+    error_log("Aplico soldadura: " . $datos['aplico_soldadura']);
+    error_log("Aplica soldadura select: " . var_export($datos['aplica_soldadura_select'], true));
+    error_log("Soldadura cumple: " . var_export($datos['soldadura_cumple_select'], true));
+    error_log("Discontinuidades: " . var_export($datos['discontinuidades'], true));
+    error_log("Tipo fabricacion: " . var_export($datos['tipo_fabricacion'], true));
+    error_log("Categoria fabricacion: " . var_export($datos['categoria_fabricacion'], true));
+    error_log("=====================================");
+    
+    return $datos;
+}
+
+try {
+    switch ($accion) {
+        
+        case 'crear':
+            $datos = recopilarDatosFormulario();
+            
+            // Crear inspección
+            $id = $model->crear($datos);
+            
+            enviarRespuesta(true, '✅ Inspección registrada correctamente', ['id' => $id]);
+            break;
+        
+        case 'listar':
+            $inspecciones = $model->listar();
+            $lista = [];
+            while ($row = $inspecciones->fetch_assoc()) {
+                $lista[] = $row;
+            }
+            enviarRespuesta(true, 'Inspecciones obtenidas', $lista);
+            break;
+        
+        case 'obtener':
+            $id = $_POST['id'] ?? $_GET['id'] ?? 0;
+            
+            if ($id <= 0) {
+                enviarRespuesta(false, 'ID no válido');
+            }
+            
+            $inspeccion = $model->obtener($id);
+            
+            if (!$inspeccion) {
+                enviarRespuesta(false, 'Inspección no encontrada');
+            }
+            
+            // Obtener también los folios
+            $inspeccion['folios'] = $model->obtenerFolios($id);
+            
+            enviarRespuesta(true, 'Inspección obtenida', $inspeccion);
+            break;
+        
+        case 'actualizar':
+            $id = $_POST['inspeccion_id'] ?? 0;
+            
+            if ($id <= 0) {
+                enviarRespuesta(false, 'ID no válido');
+            }
+            
+            // Reutilizar la misma función de recopilación de datos
+            $datos = recopilarDatosFormulario();
+            
+            $model->actualizar($id, $datos);
+            
+            enviarRespuesta(true, '✅ Inspección actualizada correctamente');
+            break;
+        
+        case 'eliminar':
+            $id = $_POST['id'] ?? $_GET['id'] ?? 0;
+            
+            if ($id <= 0) {
+                enviarRespuesta(false, 'ID no válido');
+            }
+            
+            $model->eliminar($id);
+            
+            enviarRespuesta(true, '🗑️ Inspección eliminada correctamente');
+            break;
+        
+        case 'obtener_soldadores':
+            $soldadores = $model->obtenerSoldadoresActivos();
+            enviarRespuesta(true, 'Soldadores obtenidos', $soldadores);
+            break;
+        
+        default:
+            enviarRespuesta(false, 'Acción no válida');
+            break;
+    }
+    
+} catch (Exception $e) {
+    error_log("Error en InspeccionController.php: " . $e->getMessage());
+    enviarRespuesta(false, 'Error: ' . $e->getMessage());
+}
+
+$conexion->close();
+?>
